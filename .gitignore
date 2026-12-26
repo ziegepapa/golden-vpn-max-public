@@ -1,0 +1,21 @@
+# Do not store deployment material
+*.gvb
+*.tar.gz
+*.zip
+*.zip.sha256
+*.pem
+*.key
+.env
+.env.*
+*heartbeat.curl
+bot.json
+auth.json
+devices.json
+pihole-receipt.json
+wg0.conf
+HOME+.conf
+Full-Tunnel.conf
+Golden-VPN-iPhone/
+__pycache__/
+*.pyc
+.pytest_cache/

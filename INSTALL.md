@@ -1,9 +1,42 @@
 # Clean Install on a new VPS
 
-**Experimental install only.** Ubuntu 24.04, SSH with a TTY, a non-root account with sudo, provider console access and a disposable fresh instance. Keep a snapshot/backup you can restore through the provider. Do not run this bundle on a configured VPN, DNS server or previous Golden deployment. No old .gvb, bot token or profile is needed. The installer will generate new WireGuard credentials on the new server.
+**Experimental install only.** Intended for compatible fresh Ubuntu 24.04 LTS servers on any provider, including self-managed infrastructure. No Oracle account or Oracle-specific instance type is required. Actual installation on each provider is not yet certified.
+
+Prerequisites:
+- Dedicated full VM or physical host (AMD64 or ARM64), with systemd as PID 1 and kernel/network privileges for WireGuard and iptables/ip6tables; not a restricted container.
+- At least 1 GB RAM (preflight requires 900 MiB total and 350 MiB available), 2 GB recommended, and at least 5 GiB free disk space.
+- Working DNS and outbound Internet; a routable public IPv4 endpoint (or domain resolving to it). If detected, the installer requires the endpoint to agree with the host's public IPv4. No overlap with 10.66.66.0/24.
+- SSH with a TTY, a non-root account with sudo, recovery console access and a recoverable provider snapshot or offline system backup.
+
+Use a disposable fresh instance. Do not run this bundle on a configured VPN, DNS server or previous Golden deployment. No old .gvb, bot token or profile is needed. The installer will generate new WireGuard credentials on the new server.
 
 ## 1. Prepare
-Allow SSH only according to your provider's access policy, and UDP 51820 for WireGuard. Do not expose TCP/UDP 53 or TCP 8888 to the public Internet. Provider security lists/NSGs are not accessible to Golden's host-firewall checks. Read [SECURITY_MODEL.md](SECURITY_MODEL.md) and [SUPPLY_CHAIN.md](SUPPLY_CHAIN.md).
+Apply this **inbound** policy to the public Internet-facing interface of your server, regardless of provider. Use the actual destination ports and a stateful firewall where available.
+
+| Service | Protocol / destination port | Public inbound rule |
+|---|---|---|
+| SSH administration | TCP 22 | Allow; restrict source to your trusted admin IP/CIDR where possible |
+| WireGuard | UDP 51820 | Allow IPv4 from intended clients; use 0.0.0.0/0 if roaming clients need arbitrary source IPs |
+| Private DNS | TCP/UDP 53 | Do not allow |
+| Dashboard | TCP 8888 | Do not allow |
+
+- Do not expose DNS or Dashboard to the public Internet, including through IPv6 or NAT/port forwarding. Access them inside WireGuard at 10.66.66.1. No public HTTP/HTTPS port is required.
+- Prefer default-deny unsolicited inbound at the cloud/network edge, keeping established/related replies, required ICMP/PMTU and management access. Avoid broad allow-all ingress. Preserve outbound connectivity for OS updates, HTTPS downloads, DNS resolution (Unbound needs TCP/UDP 53 outbound), time sync, VPN client forwarding and optional Telegram/Healthchecks.
+- Before changing any edge firewall, keep the current SSH session and recovery console available. Verify a second SSH session works. Do not remove essential provider rules or blindly copy/import firewall snapshots.
+
+### Examples: where to apply the policy
+
+| Environment | Where to configure the same rules |
+|---|---|
+| Oracle Cloud (OCI) | [Security Lists](https://docs.oracle.com/en-us/iaas/Content/Network/Concepts/securitylists.htm) associated with the subnet and/or Network Security Groups attached to the instance VNIC. Check all applicable allow rules; keep Oracle's required instance-service/metadata rules intact. |
+| Hetzner Cloud | [Cloud Firewall](https://docs.hetzner.com/cloud/firewalls/overview/) assigned to the server directly or by labels. |
+| DigitalOcean | [Cloud Firewall](https://docs.digitalocean.com/products/networking/firewalls/getting-started/quickstart/) assigned to the target Droplet. |
+| Vultr | [Firewall Group](https://docs.vultr.com/products/network/firewall-groups/management/link) linked to the instance. |
+| Self-managed VM / physical server | On the Internet-facing router or upstream network firewall; if behind NAT, forward UDP 51820 to this server, and TCP 22 only if remote SSH is needed and restricted to trusted sources. Never forward port 53 or 8888. Use a reachable public IPv4; shared CGNAT without inbound forwarding is insufficient. If directly Internet-facing with no upstream firewall, arrange equivalent reviewed host ingress policy before public exposure. |
+
+These are configuration examples, not evidence that these providers have passed live acceptance. Console labels and available features vary; consult the provider's docs.
+
+Golden manages and checks its own host iptables/ip6tables rules. It cannot inspect external cloud security lists, NSGs, firewall groups, routers, NAT or other packet filters outside its checked host tables. Active UFW, unsupported host rules, existing services or any unfamiliar firewall snapshot can cause a safety STOP or CHECK. Use a fresh compatible machine and review its host policy without disabling protections; do not flush rules, turn off UFW on an existing server, or automatically approve unrelated rules. Preserve provider-supplied link-local rules. If the machine cannot meet the exact-check, stop rather than bypass it. Read [SECURITY_MODEL.md](SECURITY_MODEL.md) and [SUPPLY_CHAIN.md](SUPPLY_CHAIN.md).
 
 Transfer both named release files to your home directory (e.g. with Termius SFTP). Use the pinned SHA-256 from the release announcement via a trusted channel, in addition to the sidecar. A checksum alone is not publisher authentication. No signature is provided.
 

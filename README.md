@@ -8,13 +8,13 @@ Self-hosted WireGuard VPN · Private DNS · Mobile-first dashboard
 
 **v1.5.1 Public Preview** · Ubuntu 24.04 LTS · MIT (Golden code) · VI / DE / EN
 
-**544 / 544 offline test executions passed** · Small-VPS design · No public dashboard
+**544 / 544 offline test executions passed** · Provider-neutral VPS · No public dashboard
 
 [Download Public Preview](https://github.com/ziegepapa/golden-vpn-max-public/releases/tag/v1.5.1-public-preview) · [Get started](INSTALL.md) · [Tiếng Việt](INSTALL.vi.md) · [Security](SECURITY.md) · [Test evidence](ACCEPTANCE.md)
 
 </div>
 
-> **Public preview, not a production recommendation.** The same v1.5.1 Clean Install runtime is packaged here with public documentation and no personal server data. Offline validation does not replace a real fresh-VPS installation, reboot and iPhone acceptance.
+> **Public preview, not a production recommendation.** The v1.5.1 Clean Install runtime is packaged here with generic help text, public documentation and no personal server data. Designed for compatible Ubuntu 24.04 LTS servers regardless of hosting provider; live compatibility has not yet been certified. Offline validation does not replace a real fresh-VPS installation, reboot and iPhone acceptance.
 
 ## One compact interface. Three moods.
 
@@ -39,7 +39,7 @@ Self-hosted WireGuard VPN · Private DNS · Mobile-first dashboard
 | Compact encrypted backup | Internal checks, authenticated .gvb export and isolated file rehearsal |
 | Doctor and health snapshots | Firewall exact-check, service status, resource monitoring |
 | Optional Telegram alerts and outside heartbeat | Your own bot and optional Healthchecks setup |
-| Comfortable on a small VPS | Designed for an E2.1-class server (~1 GB RAM); no performance SLA |
+| Comfortable on a small VPS | Targets modest servers (1 GB RAM minimum, 2 GB recommended); no performance SLA |
 
 ## How it fits together
 
@@ -59,14 +59,27 @@ HOME+ is a split tunnel; Full Tunnel routes IPv4 and blocks tunneled IPv6 instea
 
 ## Start here
 
-1. Use a disposable, freshly provisioned Ubuntu 24.04 VPS with SSH/sudo and a provider console.
+1. Use a disposable, freshly provisioned Ubuntu 24.04 LTS server with SSH/sudo and recovery console access. AMD64 or ARM64, systemd, a publicly reachable IPv4 endpoint, and the [machine prerequisites](INSTALL.md) are required.
 2. Download the [**Public Edition release ZIP and its .sha256**](https://github.com/ziegepapa/golden-vpn-max-public/releases/tag/v1.5.1-public-preview), not GitHub's automatic source archive.
 3. [Verify and install via SSH](INSTALL.md). First use menu 3 for the machine check. No personal backup or existing VPS credentials are needed.
 4. Only after a successful install, import your own new WireGuard profiles securely and open the dashboard at http://10.66.66.1:8888 over WireGuard.
 
 Do not run this on an existing Golden installation. Live Upgrade and personal DR kits are not part of this public package.
 
-**Source distribution:** the verified release ZIP contains the full editable runtime source, tests, original package documentation and internal checksums. This repository landing page presents the project and documentation; use the exact ZIP in Releases for source and installation, not the automatically generated source archive.
+## Public firewall: the same policy for every provider
+
+| Public inbound | Protocol / port | Policy |
+|---|---|---|
+| SSH | TCP 22 | Allow from trusted administration IPs |
+| WireGuard | UDP 51820 | Allow from intended clients (any IPv4 source if roaming requires it) |
+| DNS | TCP/UDP 53 | Do not expose |
+| Dashboard | TCP 8888 | Do not expose |
+
+DNS and the dashboard are reached through WireGuard, not through public port forwarding. No public HTTP/HTTPS endpoint is needed. Apply the inbound policy at the applicable cloud firewall or self-managed network edge while preserving SSH access, connection replies and required outbound traffic.
+
+**Provider-neutral:** Oracle Cloud, Hetzner, DigitalOcean, Vultr and self-managed servers are examples of deployment targets, not a list of certified providers. See the [provider-by-provider firewall guide (EN)](INSTALL.md#1-prepare) or [hướng dẫn firewall (VI)](INSTALL.vi.md#1-chuẩn-bị). The host exact-check cannot inspect external network rules. Do not disable or flush existing firewalls to bypass a STOP.
+
+**Source distribution:** the verified release ZIP contains the full editable runtime source, tests, original package documentation and internal checksums. This repository landing page presents the project and documentation. Use the exact ZIP in Releases for source and installation, not the automatically generated source archive.
 
 ## Verified release
 
@@ -75,12 +88,12 @@ Do not run this on an existing Golden installation. Live Upgrade and personal DR
 | Ubuntu 24.04 isolated normal user, umask 022 | 272/272 PASS |
 | Ubuntu 24.04 isolated normal user, umask 077 | 272/272 PASS |
 | Archive SHA-256, source manifest, heuristic privacy scan | PASS |
-| Real fresh VPS, three reboots, iPhone, Telegram, Healthchecks and full DR | Not yet verified |
+| Real clean installation by provider, three reboots, iPhone, network integrations and full DR | Not yet verified |
 
 Expected SHA-256 of the Public Edition Preview ZIP:
 
 ~~~text
-cf4797a827081a6950851ab6b11234beb71b81f4190de935e65a2acea93eae0b
+290ad3a33206bada5ad6a04798b8d9b2d8d3ac84721109e5123d2c35fb0f58e8
 ~~~
 
 [Read the full acceptance report](ACCEPTANCE.md). The checksum verifies exact bytes, not publisher identity.

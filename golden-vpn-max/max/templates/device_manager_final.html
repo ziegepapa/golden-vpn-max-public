@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#07080d">
+  <title>Golden VPN Max · v1.4</title>
+<link rel="preload" as="script" href="/static/golden-final.js?v=1.4-r4.1">
+  <link rel="stylesheet" href="/static/golden-final.css?v=1.4-r4.1">
+</head>
+<body>
+<div class="app" id="dashboardApp" data-version="1.4" data-start-view="devices">
+  <div class="shell-scroll" id="shellScroll"><header class="hero brand-header">
+    <div class="hero-head">
+      <div class="brand-lockup"><span class="brand-mark"><svg class="brand-icon" aria-hidden="true" focusable="false" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 8 3v6c0 5-3 8-8 11-5-3-8-6-8-11V5z"/><path d="m8 12 3 3 5-6"/></svg></span><div>
+        <h1>Golden</h1>
+        <p>VPN MAX <span id="themeMark">Premium</span></p>
+      </div></div>
+      <div class="header-tools"><button class="refresh-btn header-refresh" id="refreshBtn" type="button" aria-label="Làm mới dữ liệu trang" title="Làm mới">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6v5h-5m5 0A8 8 0 1 0 18 18"/></svg>
+      </button></div>
+    </div>
+  </header>
+
+  <main class="main">
+    <div id="routeBack" class="route-back" hidden></div>
+    <div class="main-head">
+      <div>
+        <h2 id="viewTitle">Overview</h2>
+        <p id="viewDesc">Tổng quan hệ thống VPN.</p>
+      </div>
+
+    </div>
+
+    <div id="dataNotice" class="data-notice" role="status" hidden></div><section id="mainView" tabindex="-1"></section>
+  </main></div>
+<nav class="dock" aria-label="Điều hướng chính"><button type="button" data-view="overview"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 3l9 8v9h-6v-6H9v6H3z"/></svg><b>Tổng quan</b></button><button type="button" data-view="vpn"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a17 17 0 0 1 0 18M12 3a17 17 0 0 0 0 18"/></svg><b>VPN</b></button>
+<button type="button" data-view="server"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="2.5"/></svg><b>Máy chủ</b></button><button type="button" data-view="settings">
+      <svg class="nav-icon" aria-hidden="true" focusable="false" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2 M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10z"/></svg>
+      <b>Cài đặt</b>
+    </button><button type="button" data-view="profile"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 22v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2Z"/></svg><b>Hồ sơ</b></button></nav>
+</div>
+
+<dialog class="route-dialog" id="modal" aria-labelledby="modalTitle">
+  <header class="modal-head" data-swipe-dismiss>
+    <h2 id="modalTitle">Chi tiết</h2>
+    <button type="button" id="modalClose">Quay lại</button>
+  </header>
+  <div id="modalBody"></div>
+</dialog>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="/static/golden-final.js?v=1.4-r4.1"></script>
+</body>
+</html>

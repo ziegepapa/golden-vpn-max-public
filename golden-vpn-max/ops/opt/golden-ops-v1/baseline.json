@@ -1,0 +1,39 @@
+{
+  "app": {
+    "agent_services.py": "6fdc50fd5ad6b4307a81c75b97106daa275d1a74a7354466b1caedfec0250806",
+    "auth.py": "2f8ea51cc8129f3ed57cba3e9fa1adc5af44d76577f61579710520b656f6e0e8",
+    "auth_boundary.py": "0f5049c835f72989ba02316784ee660a77a4d0b1ba98ecc3e3054f58361047fc",
+    "backups.py": "cfe406d5c42b7ccac8497f2de8603620886e61b7cbee98a305ede7b3e1aee768",
+    "brand.txt": "ada52a53ae03b9a25a231d449bad1dac234b6fc944c74646071e09d2a750b1cd",
+    "broker.py": "327e0f485592ff15f6562b9eb3e2f818a8913b8299e4176035332d098ceda6e0",
+    "encrypted_backup.py": "96bff411046df48274785afea6f7cf6f583c5a7a4d3f22b561a5f97d6d553b77",
+    "intelligent.py": "e6511926854c8f68d65212f134bead8b629e8bd94c281425804886c2d72125bc",
+    "launch.py": "1af334933aa554ddb6a9537a649713c2662fd43c4e6e19ff0f03cf3e3fb8ee93",
+    "migration.py": "b58d9a9b7e7ee955acd69ceeb5b90bc77a66c95bbd1cb5833fe9a16b669b85f6",
+    "model.py": "fe44f483c892ea51a8d171c8ef2f5d6a71cedb94314305ad9c19655c37f7693b",
+    "safeio.py": "ae13826e0192b9e818d2bf2846473df6f0e1b7e0d03ed3b102ba374d3c8304c0",
+    "static/e5-dashboard-card.css": "50d19a5002151d2172eb9f438274e46a60c124560ca6555214762c464ac343aa",
+    "static/e5-dashboard-card.js": "b19250e59e2109c155269cee0bfaa2dbb70acf68aff9d13cd589d87a47468871",
+    "static/e5.html": "682b3d1f3c4050c56418a6e4d3e76762aa982650f57edb489f7ce8a58e21c858",
+    "static/golden-final.css": "5b7ddd019d097c09812f942fcaba54f88ffaa3d67e1062e53cd3c21fbe213f1c",
+    "static/golden-final.js": "5817909570291c6005b279ad71bcecfddf80871ef053743b22a99d1daaa06836",
+    "static/session.js": "e6070a487e3df0f8482e3028a19e07e7f64de7189ce6ecbca3e07280fa7d5a59",
+    "templates/device_manager_final.html": "6dac6fb1087fa2e3323d81ac70297b3da7d39615d22dadac8587636e501c1787",
+    "templates/lts.html": "02f6570349f85529409de7cfc437f0464b08d5b692f86d64a52c38d92ce98dc8",
+    "traffic.py": "7dd434acb0fbe99abc22d51e99741ce9f0a251c676abc35e6ecea9dc291a68af",
+    "web.py": "434caaf6dff273bdffd82fdff0794c57c41e00a89e09344708c251f0de2c2ecc"
+  },
+  "ops_units": {
+    "golden-ops-snapshot.service": "b4918db08a34e0d39ed30a00272d039d96c8798d8a544fcd01b9c357b07d1c5f",
+    "golden-ops-snapshot.timer": "232479992c8a82f8cd4945c0c3507f42bc1dfc5ef52bc14c261de65fe4681114",
+    "golden-ops-telegram.service": "ff027740eb02417a43ccf24c15621584fb4fca07ad09cc173138a74dda5919f7"
+  },
+  "units": {
+    "golden-clean-agent.service": "2437e36f54c447c6acad49ab977e480cbca9dfe57df64ee22d1d5fc47f6d4065",
+    "golden-clean-agent.timer": "4d2f0d5b51bfd319f9d1d8472a62f4da0beba61326f99476cf8679c861e2ded3",
+    "golden-clean-backup.service": "6ebb23240a9065976057464f5b2ea05d855e7d02bc454f9f94b04555b491ce22",
+    "golden-clean-backup.timer": "23d5f1404aed8ea91c9f4077fae01cbe1a5659613d8fd4f5208b01896f9443c0",
+    "golden-clean-dashboard.service": "b2e8dd6767d3523c3e37aaa0630151ecdcd40e1967b7afb0badde72745a0dc11",
+    "golden-max-broker.service": "0b24b8ae39ace456beeddeb604783d43e96625bd4705503610fe402218ce5ab2"
+  }
+}

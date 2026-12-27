@@ -1,0 +1,9 @@
+[Unit]
+Description=Golden Ops sanitized read-only snapshot
+[Service]
+Type=oneshot
+User=root
+ExecStart=/usr/bin/python3 -IB /opt/golden-ops-v1/collect.py
+TimeoutStartSec=45
+UMask=0022
+NoNewPrivileges=yes

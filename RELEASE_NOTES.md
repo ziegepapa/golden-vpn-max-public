@@ -1,4 +1,8 @@
-# v1.5.1 Public Edition — Preview
+# v1.5.1 Public Edition — Preview 2
+
+Privacy and documentation refresh: 106/108 source files identical to the first Preview; the non-runtime scanner and source checksum manifest are the only source changes. The first release is preserved. No feature or runtime change. [Preview 2 acceptance and full lineage](ACCEPTANCE.md).
+
+## First Preview (historical)
 
 First public-ready source snapshot, using the existing v1.5.1 Clean Install runtime.
 

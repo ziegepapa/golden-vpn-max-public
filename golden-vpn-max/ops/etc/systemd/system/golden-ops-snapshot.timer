@@ -1,0 +1,9 @@
+[Unit]
+Description=Golden Ops Telegram snapshot refresh
+[Timer]
+OnActiveSec=20s
+OnUnitInactiveSec=100s
+AccuracySec=5s
+Unit=golden-ops-snapshot.service
+[Install]
+WantedBy=timers.target

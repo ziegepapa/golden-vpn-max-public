@@ -1,0 +1,46 @@
+path	method	source_handler	line	proposed_minimum_access	status
+/	GET	home	892	authenticated read, redacted	adapter candidate (offline contract; live NOT TESTED)
+/api/agent/control	POST	api_agent_control	1300	admin + CSRF	adapter candidate (offline contract; live NOT TESTED)
+/api/agent/events	GET	api_agent_events	1251	authenticated read, redacted	adapter candidate (offline contract; live NOT TESTED)
+/api/agent/state	GET	api_agent_state	1237	authenticated read, redacted	adapter candidate (offline contract; live NOT TESTED)
+/api/client/config	POST	api_config	942	admin + CSRF	adapter candidate (offline contract; live NOT TESTED)
+/api/client/create	POST	api_create	938	admin + CSRF	adapter candidate (offline contract; live NOT TESTED)
+/api/client/delete	POST	api_delete	966	admin + CSRF	adapter candidate (offline contract; live NOT TESTED)
+/api/client/disable	POST	api_disable	958	admin + CSRF	adapter candidate (offline contract; live NOT TESTED)
+/api/client/enable	POST	api_enable	962	admin + CSRF	adapter candidate (offline contract; live NOT TESTED)
+/api/client/expose	POST	api_expose	970	admin + CSRF	adapter candidate (offline contract; live NOT TESTED)
+/api/client/rotate	POST	api_rotate	974	admin + CSRF	adapter candidate (offline contract; live NOT TESTED)
+/api/device-manager/final	GET	golden_device_manager_final_list_2026	1785	authenticated read, redacted	adapter candidate (offline contract; live NOT TESTED)
+/api/device-manager/final/backup	POST	golden_device_manager_final_backup_mark_2026	1846	admin + CSRF	adapter candidate (offline contract; live NOT TESTED)
+/api/device-manager/final/delete	POST	golden_device_manager_final_delete_2026	1903	admin + CSRF	adapter candidate (offline contract; live NOT TESTED)
+/api/device-manager/final/rename	POST	golden_device_manager_final_rename_2026	1829	admin + CSRF	adapter candidate (offline contract; live NOT TESTED)
+/api/device-manager/final/trust	POST	golden_device_manager_final_trust_2026	1805	admin + CSRF	adapter candidate (offline contract; live NOT TESTED)
+/api/peer/mute	POST	api_peer_mute	982	admin + CSRF	adapter candidate (offline contract; live NOT TESTED)
+/api/peer/rename	POST	api_peer_rename	990	admin + CSRF	adapter candidate (offline contract; live NOT TESTED)
+/api/peer/trust	POST	api_peer_trust	978	admin + CSRF	adapter candidate (offline contract; live NOT TESTED)
+/api/peer/unmute	POST	api_peer_unmute	986	admin + CSRF	adapter candidate (offline contract; live NOT TESTED)
+/api/recovery/preview	POST	api_recovery_preview	994	admin + CSRF	adapter candidate (offline contract; live NOT TESTED)
+/api/recovery/restore	POST	api_recovery_restore	998	admin + CSRF	adapter candidate (offline contract; live NOT TESTED)
+/api/state	GET	api_state	905	authenticated read, redacted	adapter candidate (offline contract; live NOT TESTED)
+/api/studio/state	GET	api_state	905	authenticated read, redacted	adapter candidate (offline contract; live NOT TESTED)
+/api/system/info	GET	api_system_info_lts	1140	authenticated read, redacted	adapter candidate (offline contract; live NOT TESTED)
+/api/vpnmax/dashboard/run	POST	golden_vpnmax_dashboard_run_2026	1451	admin + CSRF	adapter candidate (offline contract; live NOT TESTED)
+/api/vpnmax/dashboard/status	GET	golden_vpnmax_dashboard_status_2026	1435	authenticated read, redacted	adapter candidate (offline contract; live NOT TESTED)
+/client/<name>.conf	GET	dl_conf	1002	admin (secret delivery)	adapter candidate (offline contract; live NOT TESTED)
+/client/<name>.png	GET	dl_qr	1013	admin (secret delivery)	adapter candidate (offline contract; live NOT TESTED)
+/device-manager	GET	golden_device_manager_page_final_2026	1964	authenticated read, redacted	adapter candidate (offline contract; live NOT TESTED)
+/devices	GET	golden_device_manager_page_final_2026	1964	authenticated read, redacted	adapter candidate (offline contract; live NOT TESTED)
+/healthz	GET	healthz	900	local health probe, no secret	adapter candidate (offline contract; live NOT TESTED)
+/studio	GET	studio	896	authenticated read, redacted	adapter candidate (offline contract; live NOT TESTED)
+/api/account/list	GET	account_list	-	admin only	v1.4
+/api/account/password	POST	change_admin	-	admin + CSRF + reauth	v1.4
+/api/account/viewer	POST	add_viewer	-	admin + CSRF + reauth	v1.4
+/api/account/manage	POST	manage_viewer	-	admin + CSRF + reauth + confirmation	v1.4
+/api/account/revoke	POST	revoke_confirmed	-	admin + CSRF + reauth + confirmation	v1.4
+/api/backup/export	POST	issue	-	admin + CSRF + reauth	v1.4
+/api/backup/rehearsal-encrypted	POST	rehearsal	-	admin + CSRF + reauth	v1.4
+/backup-export/<id>.gvb	GET	stream_encrypted	-	admin + same session + expiry	v1.4
+/api/display-name	GET	display_settings	-	authenticated read	owner display label
+/api/display-name	POST	display_settings	-	admin + CSRF	confirm display label
+/api/telegram/status	GET	telegram_setup	-	admin only	sanitized setup status
+/api/telegram/control	POST	telegram_setup	-	admin + CSRF	confirmed setup actions

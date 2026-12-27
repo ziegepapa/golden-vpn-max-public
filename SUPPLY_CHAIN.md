@@ -1,11 +1,35 @@
-# Pi-hole và cài sạch
+# Pi-hole installation and supply-chain limits
 
-Đã đối chiếu cùng nội dung basic-install.sh qua tag v6.7 và commit f961c0b318cbfdb2e3e628e2f60c35952a915968 của pi-hole/pi-hole. SHA-256 tham chiếu là 755d4fe51cdfa29352df9e172f950acbe4da1d0a497ed9f3ba6e72c4c4bc29ba. Nguồn https://github.com/pi-hole/pi-hole/blob/f961c0b318cbfdb2e3e628e2f60c35952a915968/automated%20install/basic-install.sh
+## What the Public Preview verifies
 
-Đây là mẫu rà soát. Dòng 480–525 chọn tag từ Git khi clone/pull, dòng 2004–2040 lấy Core và Web, dòng 2068–2085 tải FTL từ releases/latest với SHA-1 cùng nguồn và dữ liệu macvendor. Gói apt và dữ liệu Gravity cũng thay đổi. Chưa xác minh độc lập toàn chuỗi. Cài sạch vẫn dùng https://install.pi-hole.net qua HTTPS kể cả khi chuyển hướng. Hệ thống tin vào dịch vụ phát hành tại thời điểm chạy với quyền root. Mã tải có thể khác mẫu rà soát.
+The published Golden ZIP and its internal manifests verify Golden's exact package bytes. They do **not** pin every dependency downloaded during installation. A clean installation still uses the official Pi-hole HTTPS installer at https://install.pi-hole.net (including HTTPS redirects) and records a local receipt. Ubuntu packages, Pi-hole Core/Web/FTL and gravity/blocklist contents can change after the ZIP is produced. The installer executes downloaded code with root privileges, so the provisioning host and upstream distribution infrastructure are trusted at installation time.
 
-Xem /var/lib/golden-clean/pihole-receipt.json (0600) trên máy thử. SHA-256 trước thực thi, rồi commit/tree Git và tag Core/Web, hash script trong Core, SHA-256 CLI và FTL cùng tag FTL sau cài. UNKNOWN hoặc completed=false là bằng chứng thiếu. Dữ liệu sau khi chạy chỉ hỗ trợ đối chiếu. Không có bảo đảm chống thay thế từ upstream. Không chạy cài sạch trong nâng cấp.
+**This is HTTPS + receipt, not a fully pinned upstream supply chain.** Do not treat the release checksum, an observed receipt, or a reference installer hash as an independent security audit.
 
-Khi nâng pin, lấy tag chính thức, đối chiếu commit và SHA-256 từ kênh độc lập, so diff và mọi đường tải. Cố định cả hai checkout và digest binary cho từng kiến trúc trước thực thi. Đối chiếu chữ ký nếu có. Dựng máy Ubuntu 24.04 trống, chụp snapshot, chạy INSTALL.md, thử gián đoạn và resume, kiểm tra receipt, DNS, Gravity, Doctor, firewall, VPN và reboot. Thử sai digest để chứng minh dừng trước thực thi. Chỉ chuyển từ HTTPS sang pin bắt buộc khi tất cả qua kiểm thử. Phát hành lại manifest và SHA ngoài.
+## Audited reference sample (not an enforced pin)
 
-V1.5.1: giới hạn tải script trực tiếp 2 MiB, vẫn HTTPS và receipt; không đổi nguồn upstream hoặc đặt pin giả. Chưa nghiệm thu mạng thật.
+The review compared the official Pi-hole `basic-install.sh` published via:
+
+- Tag: `v6.7`
+- Commit: `f961c0b318cbfdb2e3e628e2f60c35952a915968`
+- Reference installer SHA-256: `755d4fe51cdfa29352df9e172f950acbe4da1d0a497ed9f3ba6e72c4c4bc29ba`
+- [Official Pi-hole source at that commit](https://github.com/pi-hole/pi-hole/blob/f961c0b318cbfdb2e3e628e2f60c35952a915968/automated%20install/basic-install.sh)
+
+In the reviewed sample, lines 480–525 select a Git tag during clone/pull, lines 2004–2040 fetch Core and Web, and lines 2068–2085 fetch FTL via `releases/latest`, a SHA-1 value from the same upstream source and macvendor data. A hash of this single installer cannot prove the identity of every downstream download. The sample is historical review evidence, not a promise that the current HTTPS response is byte-identical to it.
+
+## Receipt on a newly installed test machine
+
+The installer limits the direct installer script download to 2 MiB. On a disposable machine, inspect the root-only receipt at `/var/lib/golden-clean/pihole-receipt.json` (mode 0600). It records the installer SHA-256 before execution; after installation it attempts to record Core/Web Git commit/tree and tags, the script hash from Core, CLI/FTL SHA-256 and FTL tag. A field marked `UNKNOWN` or `completed=false` is missing evidence. These records support comparison and diagnosis; they do not prevent an upstream substitution or prove publisher identity.
+
+No live installation or complete independently pinned dependency chain has been accepted for this Public Preview. Review the [security model](SECURITY_MODEL.md), [acceptance record](ACCEPTANCE.md), and [installation guide](INSTALL.md). Do not use this Preview on a working production server.
+
+## Future pinning procedure
+
+1. Obtain the official tag, commit and SHA-256 through trusted independent channels as appropriate. Review the installer diff and all downstream fetch paths.
+2. Before execution, pin both Core and Web checkouts and approved per-architecture FTL binary digests; verify signatures when available. Resolve apt and network data separately. Do not invent digests or treat an unpinned reference as a pin.
+3. On a fresh disposable Ubuntu 24.04 host with snapshot and console access, rehearse install, interruption/resume, receipt verification, WireGuard, DNS, gravity, Doctor, firewall and reboot.
+4. Test an incorrect digest and confirm it fails before execution. Adopt mandatory pinning only after the whole chosen chain passes verification, then issue a separately identified build with regenerated manifests and outer checksum.
+
+## Tóm tắt tiếng Việt
+
+Golden kiểm SHA-256 của ZIP và manifest, nhưng cài mới vẫn tải Pi-hole bằng HTTPS chính thức và ghi receipt. Tag, commit và hash mẫu ở trên chỉ là bằng chứng rà soát lịch sử; không phải pin bắt buộc cho Core/Web/FTL hay toàn chuỗi tải. Receipt 0600 giúp đối chiếu sau cài, không bảo đảm ngăn upstream bị thay thế. Không tuyên bố đã nghiệm thu cài thật hay pin toàn chuỗi. Khi cần nâng pin, rà từng đường tải và kiểm digest trước thực thi trên VPS thử riêng; không dùng hash tự bịa, không thử trên máy production.

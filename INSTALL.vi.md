@@ -40,10 +40,22 @@ Dùng VPS thử sạch, chưa cài Golden VPN, DNS hay VPN khác.
 Golden quản lý và kiểm tra rule iptables/ip6tables trên host; không đọc được firewall cloud, NSG, Firewall Group, router, NAT hoặc bộ lọc ngoài phạm vi bảng host đã kiểm tra. UFW đang bật, rule host không hỗ trợ, dịch vụ đã tồn tại hoặc snapshot lạ có thể dẫn tới STOP/CHECK. Dùng máy thử sạch phù hợp, rà soát policy host mà không tắt bảo vệ, không flush rule, không tắt UFW trên máy đang chạy và không tự duyệt rule ngoài Golden. Giữ rule link-local của nhà cung cấp. Nếu exact-check không đạt thì dừng, không ép vượt kiểm tra. Đọc [giới hạn bảo mật](SECURITY_MODEL.md) và [chuỗi tải Pi-hole](SUPPLY_CHAIN.md).
 
 ## 2. Cài đặt và nghiệm thu
-1. SFTP hai file Public Edition .zip và .zip.sha256 vào HOME. Làm đúng mục 2 của [hướng dẫn cài](INSTALL.md). Kiểm SHA ngoài với mã phát hành từ kênh tin cậy, checksum nội bộ và manifest. STOP nếu bất kỳ bước nào lỗi.
+
+SFTP hai file Release .zip và .zip.sha256 vào HOME. Đối chiếu trực tiếp SHA-256 đã công bố **và** file sidecar trước khi giải nén:
+
+~~~bash
+cd "$HOME"
+z=Golden_VPN_Max_v1.5.1_Public_Edition_Preview_2.zip
+printf '%s  %s\n' '196fc9b68d8462add452f4e4ae8d83aac337a411bea19e6275e2615f4c501710' "$z" | sha256sum --strict -c - &&
+  sha256sum --strict -c "$z.sha256"
+~~~
+
+Chỉ tiếp tục khi cả hai kiểm tra OK. SHA-256 không thay thế chữ ký nhà phát hành.
+
+1. Làm đúng [mục 2 của hướng dẫn cài EN](INSTALL.md#2-verify-and-extract-normal-user), kiểm checksum nội bộ và manifest. Dùng ZIP đúng tên trên Releases, không cài từ ZIP tự sinh của GitHub hoặc nhánh đang thay đổi. STOP nếu bất kỳ bước nào lỗi.
 2. Vào thư mục VERIFIED DIRECTORY đã in, chạy **sudo bash install.sh --trial**. Chọn 3 để kiểm tra, chưa cài; chỉ khi VPS thử sạch đạt thì chạy lại và chọn 1. Xác nhận đúng hostname, endpoint VPS của bạn. Không ép vượt guard hoặc flush firewall.
 3. SFTP hai profile HOME+/Full Tunnel mới trong ~/Golden-VPN-iPhone/, nhập WireGuard. Không gửi .conf/QR cho người khác. Bật VPN rồi truy cập dashboard tại http://10.66.66.1:8888. HOME+ chia tuyến, Full Tunnel đưa IPv4 qua VPN và chặn IPv6 (không cung cấp Internet IPv6).
 4. Nếu muốn Telegram/Healthchecks, tạo bằng tài khoản của chính mình. Định kỳ xuất .gvb, lưu bên ngoài VPS cùng SHA256; passphrase lưu riêng. Test file-only không phải DR toàn hệ thống.
-5. Kiểm tra theo [bảng nghiệm thu](ACCEPTANCE.md). Không khuyến nghị cài production mới trước khi thử thật.
+5. Kiểm tra theo [bảng nghiệm thu](ACCEPTANCE.md#live-acceptance-checklist-not-yet-verified). Không khuyến nghị cài production mới trước khi thử thật.
 
 Bộ cài có checkpoint và tmux. Nếu lỗi, đọc thông báo giữ checkpoint; chỉ tiếp tục bằng gói đã xác minh với đúng máy, user cũ. Không chạy rollback lịch sử trên VPS đang hoạt động. Snapshot cloud hoặc backup hệ điều hành có thể phục hồi là đường quay lui ngoài hệ thống.

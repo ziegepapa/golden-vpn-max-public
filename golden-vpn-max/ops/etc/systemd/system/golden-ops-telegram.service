@@ -1,0 +1,27 @@
+[Unit]
+Description=Golden Ops private Telegram assistant
+After=network-online.target
+[Service]
+Type=simple
+DynamicUser=yes
+StateDirectory=golden-ops-telegram
+StateDirectoryMode=0700
+LoadCredential=bot.json:/var/lib/golden-ops-private/bot.json
+ExecStart=/usr/bin/python3 -IB /opt/golden-ops-v1/telegram_bot.py
+Restart=on-failure
+RestartSec=15s
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+InaccessiblePaths=-/opt/golden-max-v1.4 -/opt/golden-clean -/var/lib/golden-max -/var/lib/golden-clean -/var/lib/golden-ops-private -/etc/wireguard -/etc/pihole -/run/golden-max
+ReadOnlyPaths=/var/lib/golden-ops-public
+[Install]
+WantedBy=multi-user.target

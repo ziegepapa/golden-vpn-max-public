@@ -18,9 +18,9 @@ Self-hosted WireGuard VPN · Private DNS · Mobile-first dashboard
 
 > **Calling volunteer testers!** Help validate the Public Preview on a disposable Ubuntu 24.04 VPS. [Join the test call / Tham gia thử nghiệm](https://github.com/ziegepapa/golden-vpn-max-public/issues/1). Feedback is welcome; no payment is requested.
 
-![Golden VPN Max v1.5.1 Public Preview — Premium overview, Jade and Glass backup dashboard themes](golden-vpn-max-public-preview-poster.png)
+![Golden VPN Max v1.5.1 Public Preview — Jade VPN, Premium Overview, and Glass Server & DNS](golden-vpn-max-public-preview-poster.png)
 
-*Promotional poster based on shipped dashboard UI renders with synthetic data. Illustrative iPhone mockups, not live device test evidence.*
+*Actual shipped dashboard rendered with English selected and synthetic data; Jade VPN, Premium Overview and Glass Server & DNS. Not a real iPhone or live server test.*
 
 ## One compact interface. Three moods.
 

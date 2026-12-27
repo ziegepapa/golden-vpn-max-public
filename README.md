@@ -10,30 +10,19 @@ Self-hosted WireGuard VPN · Private DNS · Mobile-first dashboard
 
 **544 / 544 offline test executions passed** · Provider-neutral VPS · No public dashboard
 
+*Preview for disposable test servers — real clean-install validation is still pending.*
+
 [Download Public Preview](https://github.com/ziegepapa/golden-vpn-max-public/releases/tag/v1.5.1-public-preview) · [Get started](INSTALL.md) · [Tiếng Việt](INSTALL.vi.md) · [Security](SECURITY.md) · [Test evidence](ACCEPTANCE.md) · [Volunteer testing](https://github.com/ziegepapa/golden-vpn-max-public/issues/1)
 
 </div>
-
-> **Public preview, not a production recommendation.** The v1.5.1 Clean Install runtime is packaged here with generic help text, public documentation and no personal server data. Designed for compatible Ubuntu 24.04 LTS servers regardless of hosting provider; live compatibility has not yet been certified. Offline validation does not replace a real fresh-VPS installation, reboot and iPhone acceptance.
-
-> **Calling volunteer testers!** Help validate the Public Preview on a disposable Ubuntu 24.04 VPS. [Join the test call / Tham gia thử nghiệm](https://github.com/ziegepapa/golden-vpn-max-public/issues/1). Feedback is welcome; no payment is requested.
 
 ![Golden VPN Max v1.5.1 Public Preview — Jade VPN, Premium Overview, and Glass Server & DNS](golden-vpn-max-public-preview-poster.png)
 
 *Actual shipped dashboard rendered with English selected and synthetic data; Jade VPN, Premium Overview and Glass Server & DNS. Not a real iPhone or live server test.*
 
-## One compact interface. Three moods.
+> **Public preview, not a production recommendation.** The v1.5.1 Clean Install runtime is packaged here with generic help text, public documentation and no personal server data. Designed for compatible Ubuntu 24.04 LTS servers regardless of hosting provider; live compatibility has not yet been certified. Offline validation does not replace a real fresh-VPS installation, reboot and iPhone acceptance.
 
-<table>
-<tr><th>Premium</th><th>Jade</th><th>Glass</th></tr>
-<tr>
-<td><img src="backup-premium.png" alt="Golden VPN Premium theme Backup screen with a gold download button" width="270"></td>
-<td><img src="backup-jade.png" alt="Golden VPN Jade theme Backup screen with a green download button" width="270"></td>
-<td><img src="backup-glass.png" alt="Golden VPN Glass theme Backup screen with a blue download button" width="270"></td>
-</tr>
-</table>
-
-*Actual shipped HTML/CSS/JavaScript rendered in WebKit at 390 × 844 using synthetic API responses. No live server data. Not a real iPhone test.*
+> **Calling volunteer testers!** Help validate the Public Preview on a disposable Ubuntu 24.04 VPS. [Join the test call / Tham gia thử nghiệm](https://github.com/ziegepapa/golden-vpn-max-public/issues/1). Feedback is welcome; no payment is requested.
 
 ## What you get
 
@@ -46,6 +35,24 @@ Self-hosted WireGuard VPN · Private DNS · Mobile-first dashboard
 | Doctor and health snapshots | Firewall exact-check, service status, resource monitoring |
 | Optional Telegram alerts and outside heartbeat | Your own bot and optional Healthchecks setup |
 | Comfortable on a small VPS | Targets modest servers (1 GB RAM minimum, 2 GB recommended); no performance SLA |
+
+<details>
+<summary><strong>Encrypted Backup &amp; Recovery</strong> — view the three dashboard themes</summary>
+
+Download an encrypted `.gvb` export and rehearse file recovery in isolation without writing to the running system. An isolated rehearsal is not a full disaster-recovery test.
+
+<table>
+<tr><th>Premium</th><th>Jade</th><th>Glass</th></tr>
+<tr>
+<td><img src="backup-premium.png" alt="Golden VPN Premium — encrypted backup, verified recovery and download ready" width="250"></td>
+<td><img src="backup-jade.png" alt="Golden VPN Jade — encrypted backup, verified recovery and download ready" width="250"></td>
+<td><img src="backup-glass.png" alt="Golden VPN Glass — encrypted backup, verified recovery and download ready" width="250"></td>
+</tr>
+</table>
+
+*Actual shipped English UI rendered in WebKit at 390 × 720 using synthetic API responses. The displayed verification and recovery status is sample data, not a live system or iPhone test.*
+
+</details>
 
 ## How it fits together
 

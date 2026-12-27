@@ -10,11 +10,13 @@ Self-hosted WireGuard VPN · Private DNS · Mobile-first dashboard
 
 **544 / 544 offline test executions passed** · Provider-neutral VPS · No public dashboard
 
-[Download Public Preview](https://github.com/ziegepapa/golden-vpn-max-public/releases/tag/v1.5.1-public-preview) · [Get started](INSTALL.md) · [Tiếng Việt](INSTALL.vi.md) · [Security](SECURITY.md) · [Test evidence](ACCEPTANCE.md)
+[Download Public Preview](https://github.com/ziegepapa/golden-vpn-max-public/releases/tag/v1.5.1-public-preview) · [Get started](INSTALL.md) · [Tiếng Việt](INSTALL.vi.md) · [Security](SECURITY.md) · [Test evidence](ACCEPTANCE.md) · [Volunteer testing](https://github.com/ziegepapa/golden-vpn-max-public/issues/1)
 
 </div>
 
 > **Public preview, not a production recommendation.** The v1.5.1 Clean Install runtime is packaged here with generic help text, public documentation and no personal server data. Designed for compatible Ubuntu 24.04 LTS servers regardless of hosting provider; live compatibility has not yet been certified. Offline validation does not replace a real fresh-VPS installation, reboot and iPhone acceptance.
+
+> **Calling volunteer testers!** Help validate the Public Preview on a disposable Ubuntu 24.04 VPS. [Join the test call / Tham gia thử nghiệm](https://github.com/ziegepapa/golden-vpn-max-public/issues/1). Feedback is welcome; no payment is requested.
 
 ## One compact interface. Three moods.
 
@@ -107,6 +109,6 @@ Expected SHA-256 of the Public Edition Preview ZIP:
 
 ## Support the project
 
-If you find Golden useful, a star, reproducible bug report, translation or contribution is welcome. Paid installation/support or voluntary sponsorship may be considered later; no paid plan, hosted VPN or support SLA is currently offered. See [CONTRIBUTING.md](CONTRIBUTING.md).
+If you find Golden useful, a star, reproducible bug report, translation or contribution is welcome. **Volunteer testing is the current priority.** GitHub Sponsors and Ko-fi are planned but funding is not active: no payments, paid installation, hosted VPN or support SLA are offered. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 Golden's own code is available under the [MIT license](LICENSE). Upstream projects and downloaded lists retain their respective licenses. Golden is independent and is not endorsed by those upstream projects.

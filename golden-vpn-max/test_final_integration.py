@@ -27,7 +27,7 @@ class Integrations(unittest.TestCase):
         pins=json.loads(Path('ops/opt/golden-ops-v1/baseline.json').read_text())
         self.assertEqual(pins,fingerprints())
         self.assertEqual(pins['app']['static/golden-final.css'],'5b7ddd019d097c09812f942fcaba54f88ffaa3d67e1062e53cd3c21fbe213f1c')
-        self.assertEqual(pins['app']['static/golden-final.js'],'5817909570291c6005b279ad71bcecfddf80871ef053743b22a99d1daaa06836')
+        self.assertEqual(pins['app']['static/golden-final.js'],'676c0f886a93a1495d13f5edf4221cb58ec26aeac84ec7fee0c6f6cf06a716b4')
 
     def test_no_legacy_bot_enabled_even_if_requested(self):
         with patch.object(installer,'svc') as calls:

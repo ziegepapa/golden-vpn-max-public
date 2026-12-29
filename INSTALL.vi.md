@@ -1,6 +1,12 @@
+> **PUBLIC PREVIEW 3:** Máy thử Ubuntu sạch, không nâng cấp máy đang chạy. Chưa phải Final hoặc bản production-ready.
+
+Installer mặc định tiếng Anh. Chọn tiếng Việt bằng `sudo env GOLDEN_LANGUAGE=vi bash install.sh --trial` hoặc tiếng Đức bằng `sudo env GOLDEN_LANGUAGE=de bash install.sh --trial`. CLI: `sudo env GOLDEN_LANGUAGE=vi golden doctor`. Telegram: `sudo golden telegram language vi`. Dashboard đổi ở Settings.
+
+Khi thấy bản rà soát firewall, đối chiếu từng rule nền và mở rộng với chính sách máy và nhà cung cấp. Chỉ khi nhận ra và chấp nhận toàn bộ, nhập cụm `APPROVE hostname digest` chính xác mà installer hiển thị. Nếu có rule lạ, Enter để dừng; không flush, không lấy phê duyệt máy khác, không ghi đè phê duyệt cũ. Giữ SSH TCP 22, VPN UDP 51820; không mở DNS 53 hay Dashboard 8888 ra Internet.
+
 # Cài mới bằng Termius (VI)
 
-Chỉ thử nghiệm cài mới trên máy **Ubuntu 24.04 LTS sạch**, không giới hạn nhà cung cấp. Không cần tài khoản Oracle, .gvb, thông tin hay profile của người phát triển. Chưa nghiệm thu cài thật trên từng nhà cung cấp.
+Chỉ thử nghiệm cài mới trên máy **Ubuntu 24.04 LTS sạch**, không giới hạn nhà cung cấp. Không cần tài khoản Oracle, .gvb, thông tin hay profile của người phát triển. Cài sạch Oracle E2.1.Micro đã đạt theo xác nhận người vận hành; các nền tảng khác và nghiệm thu đầy đủ vẫn chưa xác minh.
 
 Điều kiện máy:
 - VM đầy đủ hoặc máy vật lý AMD64/ARM64, systemd PID 1, kernel và quyền mạng hỗ trợ WireGuard, iptables/ip6tables; không dùng container bị giới hạn.
@@ -40,22 +46,10 @@ Dùng VPS thử sạch, chưa cài Golden VPN, DNS hay VPN khác.
 Golden quản lý và kiểm tra rule iptables/ip6tables trên host; không đọc được firewall cloud, NSG, Firewall Group, router, NAT hoặc bộ lọc ngoài phạm vi bảng host đã kiểm tra. UFW đang bật, rule host không hỗ trợ, dịch vụ đã tồn tại hoặc snapshot lạ có thể dẫn tới STOP/CHECK. Dùng máy thử sạch phù hợp, rà soát policy host mà không tắt bảo vệ, không flush rule, không tắt UFW trên máy đang chạy và không tự duyệt rule ngoài Golden. Giữ rule link-local của nhà cung cấp. Nếu exact-check không đạt thì dừng, không ép vượt kiểm tra. Đọc [giới hạn bảo mật](SECURITY_MODEL.md) và [chuỗi tải Pi-hole](SUPPLY_CHAIN.md).
 
 ## 2. Cài đặt và nghiệm thu
-
-SFTP hai file Release .zip và .zip.sha256 vào HOME. Đối chiếu trực tiếp SHA-256 đã công bố **và** file sidecar trước khi giải nén:
-
-~~~bash
-cd "$HOME"
-z=Golden_VPN_Max_v1.5.1_Public_Edition_Preview_2.zip
-printf '%s  %s\n' '196fc9b68d8462add452f4e4ae8d83aac337a411bea19e6275e2615f4c501710' "$z" | sha256sum --strict -c - &&
-  sha256sum --strict -c "$z.sha256"
-~~~
-
-Chỉ tiếp tục khi cả hai kiểm tra OK. SHA-256 không thay thế chữ ký nhà phát hành.
-
-1. Làm đúng [mục 2 của hướng dẫn cài EN](INSTALL.md#2-verify-and-extract-normal-user), kiểm checksum nội bộ và manifest. Dùng ZIP đúng tên trên Releases, không cài từ ZIP tự sinh của GitHub hoặc nhánh đang thay đổi. STOP nếu bất kỳ bước nào lỗi.
+1. SFTP hai file Preview 3 .zip và .zip.sha256 vào HOME. Làm đúng mục 2 của [hướng dẫn cài](INSTALL.md). Kiểm SHA ngoài với mã SHA-256 công bố trên release Preview 3 riêng, checksum nội bộ và manifest. STOP nếu bất kỳ bước nào lỗi.
 2. Vào thư mục VERIFIED DIRECTORY đã in, chạy **sudo bash install.sh --trial**. Chọn 3 để kiểm tra, chưa cài; chỉ khi VPS thử sạch đạt thì chạy lại và chọn 1. Xác nhận đúng hostname, endpoint VPS của bạn. Không ép vượt guard hoặc flush firewall.
 3. SFTP hai profile HOME+/Full Tunnel mới trong ~/Golden-VPN-iPhone/, nhập WireGuard. Không gửi .conf/QR cho người khác. Bật VPN rồi truy cập dashboard tại http://10.66.66.1:8888. HOME+ chia tuyến, Full Tunnel đưa IPv4 qua VPN và chặn IPv6 (không cung cấp Internet IPv6).
 4. Nếu muốn Telegram/Healthchecks, tạo bằng tài khoản của chính mình. Định kỳ xuất .gvb, lưu bên ngoài VPS cùng SHA256; passphrase lưu riêng. Test file-only không phải DR toàn hệ thống.
-5. Kiểm tra theo [bảng nghiệm thu](ACCEPTANCE.md#live-acceptance-checklist-not-yet-verified). Không khuyến nghị cài production mới trước khi thử thật.
+5. Kiểm tra theo [bảng nghiệm thu](ACCEPTANCE.md). Không khuyến nghị cài production mới trước khi thử thật.
 
 Bộ cài có checkpoint và tmux. Nếu lỗi, đọc thông báo giữ checkpoint; chỉ tiếp tục bằng gói đã xác minh với đúng máy, user cũ. Không chạy rollback lịch sử trên VPS đang hoạt động. Snapshot cloud hoặc backup hệ điều hành có thể phục hồi là đường quay lui ngoài hệ thống.

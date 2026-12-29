@@ -22,9 +22,9 @@ class InstallerRegression(unittest.TestCase):
             g.stage_dns(s)
         self.assertEqual(seen,['/usr/local/bin/pihole']); self.assertTrue(s['dns_policy_v12']); policy.assert_called_once()
     def test_missing_and_timeout(self):
-        with self.assertRaisesRegex(g.Stop,'Thiếu lệnh: golden-nonexistent-command'):
+        with patch.dict(os.environ,GOLDEN_LANGUAGE='vi'), self.assertRaisesRegex(g.Stop,'Thiếu lệnh: golden-nonexistent-command'):
             g.run(['golden-nonexistent-command'])
-        with self.assertRaisesRegex(g.Stop,'quá thời gian'):
+        with patch.dict(os.environ,GOLDEN_LANGUAGE='vi'), self.assertRaisesRegex(g.Stop,'quá thời gian'):
             g.run(['/bin/sleep','1'],timeout=.01)
     def test_anchor_missing_and_resume(self):
         with tempfile.TemporaryDirectory() as d:

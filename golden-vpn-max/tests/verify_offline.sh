@@ -11,6 +11,7 @@ python3 -B -c "from pathlib import Path; assert Path('max/static/golden-final.js
 node login_form_test.js
 node viewer_controls_test.js
 node tests/city-clock.test.js
+node tests/dashboard-language.test.js
 python3 -B tests/peer_contract.py
 python3 -B tests/stage_rehearsal.py
 for mask in 022 077; do

@@ -6,13 +6,13 @@
 
 Self-hosted WireGuard VPN · Private DNS · Mobile-first dashboard
 
-**v1.5.1 Public Preview 2** · Ubuntu 24.04 LTS · MIT (Golden code) · VI / DE / EN
+**v1.5.1 Public Preview 3 — International Clean Install Fix** · Ubuntu 24.04 LTS · MIT (Golden code) · EN (default) / VI / DE
 
-**544 / 544 offline test executions passed** · Provider-neutral VPS · No public dashboard
+**566 / 566 actual Ubuntu offline test executions passed** · Oracle E2.1.Micro clean install passed (operator-confirmed) · No public dashboard
 
-*Preview for disposable test servers — real clean-install validation is still pending.*
+*Public pre-release for disposable test servers — not Final or production-ready.*
 
-[Download Public Preview 2](https://github.com/ziegepapa/golden-vpn-max-public/releases/tag/v1.5.1-public-preview.2) · [Get started](INSTALL.md) · [Browse source](golden-vpn-max/) · [Tiếng Việt](INSTALL.vi.md) · [Security](SECURITY.md) · [Test evidence](ACCEPTANCE.md) · [Volunteer testing](https://github.com/ziegepapa/golden-vpn-max-public/issues/1)
+[Download Public Preview 3](https://github.com/ziegepapa/golden-vpn-max-public/releases/tag/v1.5.1-public-preview.3) · [Get started](INSTALL.md) · [Browse source](golden-vpn-max/) · [Tiếng Việt](INSTALL.vi.md) · [Security](SECURITY.md) · [Test evidence](ACCEPTANCE.md) · [Volunteer testing](https://github.com/ziegepapa/golden-vpn-max-public/issues/1)
 
 </div>
 
@@ -20,7 +20,7 @@ Self-hosted WireGuard VPN · Private DNS · Mobile-first dashboard
 
 *Actual shipped dashboard rendered with English selected and synthetic data; Jade VPN, Premium Overview and Glass Server & DNS. Not a real iPhone or live server test.*
 
-> **Public preview, not a production recommendation.** The v1.5.1 Clean Install runtime is packaged here with generic help text, public documentation and no personal server data. Designed for compatible Ubuntu 24.04 LTS servers regardless of hosting provider; live compatibility has not yet been certified. Offline validation does not replace a real fresh-VPS installation, reboot and iPhone acceptance.
+> **Public Preview, not a production recommendation.** English-default installer, Dashboard, Doctor and Telegram; VI/DE retained. The installer explicitly reviews and approves ordered host firewall snapshots without manual rule repair or automatic approval of unknown rules. One Oracle E2.1.Micro clean install passed per operator; other providers, reboot and complete integration checks are not yet verified.
 
 > **Calling volunteer testers!** Help validate the Public Preview on a disposable Ubuntu 24.04 VPS. [Join the test call / Tham gia thử nghiệm](https://github.com/ziegepapa/golden-vpn-max-public/issues/1). Feedback is welcome; no payment is requested.
 
@@ -73,7 +73,7 @@ HOME+ routes the VPN subnet and private DNS through WireGuard; ordinary Internet
 ## Start here
 
 1. Use a disposable, freshly provisioned Ubuntu 24.04 LTS server with SSH/sudo and recovery console access. AMD64 or ARM64, systemd, a publicly reachable IPv4 endpoint, and the [machine prerequisites](INSTALL.md) are required.
-2. Download the [**Public Edition release ZIP and its .sha256**](https://github.com/ziegepapa/golden-vpn-max-public/releases/tag/v1.5.1-public-preview.2), not GitHub's automatic source archive.
+2. Download the [**Public Edition release ZIP and its .sha256**](https://github.com/ziegepapa/golden-vpn-max-public/releases/tag/v1.5.1-public-preview.3), not GitHub's automatic source archive.
 3. [Verify and install via SSH](INSTALL.md). First use menu 3 for the machine check. Use your own new server's SSH credentials; no previous Golden backup or maintainer's credentials are needed.
 4. Only after a successful install, import your own new WireGuard profiles securely and open the dashboard at http://10.66.66.1:8888 over WireGuard.
 
@@ -96,28 +96,29 @@ DNS and the dashboard are reached through WireGuard, not through public port for
 
 [**Explore the source and tests**](golden-vpn-max/) · [Source checksums](golden-vpn-max/SHA256SUMS) · [Contributing](CONTRIBUTING.md)
 
-The `golden-vpn-max/` directory on `main` is the privacy-reviewed **Preview 2** source snapshot, matching the corresponding ZIP source 108/108 files. Compared with the [first published Preview](https://github.com/ziegepapa/golden-vpn-max-public/releases/tag/v1.5.1-public-preview), 106/108 source files are byte-identical; only `secret_scan.py` (non-runtime privacy scanner) and `SHA256SUMS` changed. Runtime, tests, service units and all three themes are unchanged. The first release is kept as historical evidence, not silently replaced. Use the **named Preview 2 release ZIP** for installation and reproducible release testing, not GitHub's automatic source archive or a moving branch. See [Acceptance](ACCEPTANCE.md#repository-only-documentation-and-source-transparency-polish).
+The source directory contains the 114-file source/test tree byte-identical to the tested International Clean Install Lab and the named Preview 3 release ZIP. The first Preview and Preview 2 releases remain unchanged. Review [Acceptance](ACCEPTANCE.md) and [sanitized evidence](docs/EVIDENCE.md) for precise provenance.
 
-## Verified release — Preview 2
+## Acceptance — Preview 3
 
 | Check | Result |
 |---|---|
-| Ubuntu 24.04 isolated normal user, umask 022 | 272/272 PASS |
-| Ubuntu 24.04 isolated normal user, umask 077 | 272/272 PASS |
-| Archive SHA-256, source manifest, heuristic privacy scan | PASS |
-| Real clean installation by provider, three reboots, iPhone, network integrations and full DR | Not yet verified |
+| Actual Ubuntu 24.04.5, umask 022 / 077 | 283/283 each (566/566) |
+| Earlier Debian workspace, three systemd tests each mask | 280/283 each; environment setup failed; same three passed on actual Ubuntu in user/fixture mode |
+| Fresh Oracle E2.1.Micro install, English Doctor V2 18/18, healthz ok/fresh | PASS per operator confirmation |
+| HOME+ and Full Tunnel, Dashboard and Internet | Both handshakes captured; client testing operator-confirmed |
+| Three real reboots for this release, full iPhone theme/DNS leak/public edge testing | Not verified |
+| Live encrypted .gvb export/rehearsal, Telegram, Healthchecks, full DR | Not verified |
 
-Verify the published archive digest directly, then verify the accompanying sidecar (both files must be in the current directory):
+Verify the separate public release ZIP against the published digest, then verify the sidecar (both files must be present):
 
 ~~~bash
-z=Golden_VPN_Max_v1.5.1_Public_Edition_Preview_2.zip
-printf '%s  %s\n' '196fc9b68d8462add452f4e4ae8d83aac337a411bea19e6275e2615f4c501710' "$z" | sha256sum --strict -c - &&
+z=Golden_VPN_Max_v1.5.1_Public_Edition_Preview_3.zip
+printf '%s  %s\n' \
+  '869632cd3f88976b3b467fccb9938acd8923155ae393670a5bd05d93a5bf37b4' "$z" | sha256sum --strict -c - &&
   sha256sum --strict -c "$z.sha256"
 ~~~
 
-Continue only if both checks report OK. [Full extraction and installation instructions](INSTALL.md#2-verify-and-extract-normal-user).
-
-[Read the full acceptance report](ACCEPTANCE.md). The checksum verifies exact bytes, not publisher identity.
+[Full extraction and installation instructions](INSTALL.md#2-verify-and-extract-normal-user). [Acceptance and evidence](ACCEPTANCE.md). The checksum verifies exact bytes, not publisher identity.
 
 ## Recovery, security and transparency
 

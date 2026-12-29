@@ -3,6 +3,7 @@ import json,os,sys,time,stat,secrets,re
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from telegram_api import call,valid_config
+from telegram_locale import localize_text,selected_language,navigation_aliases
 from telegram_view import validate,blank,render,KEYS,MENU,boot_tag,reply_markup,profile_text,integer
 from telegram_monitor import new_state,valid_state,update,event_current,reserve,message,coherent,LEGACY_GROUPS,GROUPS
 from safeio import read
@@ -22,7 +23,7 @@ def authorized(update,chat,now):
  # known commands only (arguments still do not authorise a command).
  m=re.fullmatch(r'(/\w+)@[A-Za-z0-9_]+',text)
  if m:text=m.group(1)
- return extra.get(text,NAV_TEXT.get(text,KEYS.get(text)))
+ return navigation_aliases(extra).get(text,NAV_TEXT.get(text,KEYS.get(text)))
 def snapshot():
  try:return validate(json.loads(read(PUBLIC,False,limit=65536,owners={0})))
  except Exception:return blank()
@@ -218,8 +219,8 @@ def main():
    except Exception:pass # isolated from incident monitoring
    delay=2
   except Exception:
-   print('Golden Ops Telegram: kết nối chưa xác nhận; thử lại có giới hạn.',flush=True)
+   print(localize_text('Golden Ops Telegram: kết nối chưa xác nhận; thử lại có giới hạn.',selected_language()),flush=True)
    time.sleep(delay);delay=min(60,delay*2)
 if __name__=='__main__':
  try:main()
- except Exception:sys.exit('Golden Ops Telegram: không khởi động được.')
+ except Exception:sys.exit(localize_text('Golden Ops Telegram: không khởi động được.',selected_language()))

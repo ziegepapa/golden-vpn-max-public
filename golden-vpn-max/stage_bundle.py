@@ -10,21 +10,25 @@ import sys
 import tempfile
 
 
+def L(vi,en,de):
+    return {'vi':vi,'de':de}.get(os.environ.get('GOLDEN_LANGUAGE'),en)
+
+
 def validate(st, owners, *, ancestor=False):
     sticky_root = ancestor and st.st_uid == 0 and st.st_mode & stat.S_ISVTX
     if st.st_uid not in owners or (st.st_mode & 0o022 and not sticky_root):
-        raise ValueError('Chủ sở hữu hoặc quyền ghi không an toàn.')
+        raise ValueError(L('Chủ sở hữu hoặc quyền ghi không an toàn.', 'Unsafe owner or write permissions.', 'Unsicherer Eigentümer oder Schreibrechte.'))
     if not stat.S_ISDIR(st.st_mode) and not (stat.S_ISREG(st.st_mode) and st.st_nlink == 1):
-        raise ValueError('Không chấp nhận liên kết hoặc tệp đặc biệt.')
+        raise ValueError(L('Không chấp nhận liên kết hoặc tệp đặc biệt.', 'Links or special files are not allowed.', 'Links oder Spezialdateien sind nicht erlaubt.'))
 
 
 def copy_tree(directory, target, owners, depth=0):
     if depth > 16:
-        raise ValueError('Cây thư mục quá sâu.')
+        raise ValueError(L('Cây thư mục quá sâu.', 'Directory tree is too deep.', 'Verzeichnisbaum ist zu tief.'))
     validate(os.fstat(directory), owners)
     for name in sorted(os.listdir(directory)):
         if not re.fullmatch(r'[A-Za-z0-9_][A-Za-z0-9_.+\-]*', name) or name == '__pycache__':
-            raise ValueError('Tên không hợp lệ trong gói.')
+            raise ValueError(L('Tên không hợp lệ trong gói.', 'Invalid name in bundle.', 'Ungültiger Name im Paket.'))
         st = os.stat(name, dir_fd=directory, follow_symlinks=False)
         validate(st, owners)
         is_dir = stat.S_ISDIR(st.st_mode)
@@ -34,7 +38,7 @@ def copy_tree(directory, target, owners, depth=0):
             current = os.fstat(fd)
             validate(current, owners)
             if not os.path.samestat(st, current):
-                raise ValueError('Nguồn thay đổi trong lúc kiểm tra.')
+                raise ValueError(L('Nguồn thay đổi trong lúc kiểm tra.', 'Source changed during verification.', 'Quelle hat sich während der Prüfung geändert.'))
             dest = target / name
             if is_dir:
                 dest.mkdir(mode=0o700)
@@ -59,7 +63,7 @@ def private_bundle(source, uid):
         work.chmod(0o700)
         st = work.lstat()
         if st.st_uid != os.geteuid() or stat.S_IMODE(st.st_mode) != 0o700:
-            raise ValueError('Không tạo được thư mục riêng 0700.')
+            raise ValueError(L('Không tạo được thư mục riêng 0700.', 'Cannot create private 0700 directory.', 'Privates 0700-Verzeichnis nicht erstellbar.'))
         fd = os.open(source, os.O_DIRECTORY | os.O_RDONLY | os.O_NOFOLLOW)
         try:
             copy_tree(fd, work, owners)
@@ -69,13 +73,13 @@ def private_bundle(source, uid):
         paths = sorted(p for p in work.rglob('*') if p.is_file() and p != work/'SHA256SUMS')
         actual = ''.join(hashlib.sha256(p.read_bytes()).hexdigest()+'  '+p.relative_to(work).as_posix()+'\n' for p in paths)
         if not actual or (work/'SHA256SUMS').read_bytes() != actual.encode('ascii') or (work/'REVIEW_HOLD').exists():
-            raise ValueError('Manifest không khớp hoặc bộ cài bị khóa.')
+            raise ValueError(L('Manifest không khớp hoặc bộ cài bị khóa.', 'Manifest mismatch or installer is locked.', 'Manifest stimmt nicht überein oder Installer ist gesperrt.'))
         yield work
 
 
 def main():
     if sys.argv[1:] not in (['--trial'],['--rollback-final']) or os.geteuid() != 0 or not sys.stdin.isatty():
-        raise SystemExit('Cần sudo, TTY và tùy chọn --trial.')
+        raise SystemExit(L('Cần sudo, TTY và tùy chọn --trial.', 'Requires sudo, TTY and --trial.', 'sudo, TTY und --trial erforderlich.'))
     os.umask(0o077)
     with private_bundle(Path.cwd(), int(os.environ.get('SUDO_UID', '0'))) as work:
         env=dict(os.environ,LANG='C.UTF-8',LC_ALL='C.UTF-8',PYTHONUTF8='1')

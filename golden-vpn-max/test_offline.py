@@ -19,7 +19,7 @@ class InstallerTests(unittest.TestCase):
         def resolver(*a): return [(0,0,0,'',('8.8.4.4',0))]
         self.assertEqual(g.valid_endpoint('vpn.example.com',resolver),('vpn.example.com',{'8.8.4.4'}))
     def test_no_root(self):
-        with patch.object(g.os,'geteuid',return_value=1000), self.assertRaisesRegex(g.Stop,'Thiếu quyền'): g.preflight()
+        with patch.dict(os.environ,GOLDEN_LANGUAGE='vi'), patch.object(g.os,'geteuid',return_value=1000), self.assertRaisesRegex(g.Stop,'Thiếu quyền'): g.preflight()
     def test_no_ssh(self):
         with patch.object(g.os,'geteuid',return_value=0), self.assertRaisesRegex(g.Stop,'SSH'): g.preflight(ssh=False)
     def test_checkpoint_resume_and_second_install(self):
@@ -49,7 +49,7 @@ class InstallerTests(unittest.TestCase):
         self.assertNotEqual(d['HOME+'],d['Full-Tunnel'])
     def test_firewall_wait_and_resume(self):
         b=io.StringIO(); seq=iter(['2','3'])
-        with contextlib.redirect_stdout(b):
+        with patch.dict(os.environ,GOLDEN_LANGUAGE='vi'), contextlib.redirect_stdout(b):
             result=g.finish({},check=lambda _: {'internal':True},handshake=lambda:[False,False],ask=lambda _:next(seq))
         self.assertEqual(result,'pending-client')
         text=b.getvalue()
@@ -72,7 +72,7 @@ class InstallerTests(unittest.TestCase):
             g.stage_telegram({'profile':'1'}); mock.assert_not_called()
     def test_command_no_echo(self):
         self.assertEqual(g.run(['/bin/cat'],'FAKE_TEST_VALUE\n'),'FAKE_TEST_VALUE')
-        with self.assertRaisesRegex(g.Stop,'chưa thành công'):g.run(['/bin/false'])
+        with patch.dict(os.environ,GOLDEN_LANGUAGE='vi'), self.assertRaisesRegex(g.Stop,'chưa thành công'):g.run(['/bin/false'])
     def test_firewall_static_policy(self):
         t=Path(__file__).with_name('firewall.sh').read_text()
         self.assertIn('--dport 51820 -j ACCEPT',t); self.assertIn('--dports 53,80,443,5335,8080,8443,8888 -j DROP',t)

@@ -72,7 +72,7 @@ class CleanAdlists(unittest.TestCase):
              patch.object(g,'apply_dns_policy',side_effect=lambda:events.append('policy')),\
              patch.object(g,'verify_default_adlists',side_effect=[False,True]),\
              patch.object(g,'dns_answer',return_value=True):
-            with self.assertRaisesRegex(g.Stop,'StevenBlack và HaGeZi'):
+            with self.assertRaisesRegex(g.Stop,'StevenBlack and HaGeZi'):
                 g.stage_dns(state)
             self.assertNotIn('dns_policy_v12',state)
             g.stage_dns(state)

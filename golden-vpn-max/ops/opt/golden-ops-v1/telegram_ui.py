@@ -5,6 +5,7 @@ from telegram_view import (MENU_ITEMS,STATES,boot_tag,validate,render,profile_la
                           recent_profiles,age,stamp,ALIAS_PROBES,KEYS)
 from telegram_monitor import verdict,open_ids,GROUPS,coherent,recovery_label
 from telegram_api import MissingMessage
+from telegram_locale import navigation_aliases,localize_text
 SOCK='\0golden-max-telegram-devices-v1'
 NAME=re.compile(r'[A-Za-z0-9][A-Za-z0-9_+.-]{0,47}\Z')
 MAX_AGE=120
@@ -20,6 +21,8 @@ NAV_TEXT={**{label.split(' ',1)[1]:mode for label,mode in MAIN_ITEMS},**{label:m
  '/start':'menu','/menu':'menu','/help':'menu','Menu':'menu','⬅️ Menu':'menu','Back':'menu','⬅️ Main Menu':'menu',
  'Quay lại':'menu','⬅️ Quay lại':'menu','‹ Quay lại':'menu','🏠 Menu':'menu'}
 CANCEL_TEXT={'/cancel','Hủy','hủy','Huỷ','huỷ','❌ Hủy','Cancel','cancel'}
+NAV_TEXT=navigation_aliases(NAV_TEXT)
+CANCEL_TEXT |= {localize_text(k,lang) for k in CANCEL_TEXT for lang in ('en','de')}
 def rpc(chat,action,args=None):
     raw=json.dumps({'chat':chat,'action':action,'args':args or {}}).encode()
     if len(raw)>4096:raise ValueError

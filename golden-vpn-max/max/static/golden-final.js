@@ -253,7 +253,7 @@ async function renameDisplayName(){
 const cityClock=globalThis.GoldenCityClock;
 let selectedCity=cityClock.readCity();
 // Existing operational times stay on the established central-European clock.
-const opsTime=new Intl.DateTimeFormat(window.goldenLocale?.()||"vi-VN",{timeZone:"Europe/Berlin",dateStyle:"short",timeStyle:"medium"});
+const opsTime=new Intl.DateTimeFormat(window.goldenLocale?.()||"en-GB",{timeZone:"Europe/Berlin",dateStyle:"short",timeStyle:"medium"});
 const opsZone=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Berlin",timeZoneName:"short"});
 function sampleAge(t){return Number.isSafeInteger(t)&&t>0&&Date.now()/1000-t>=-5?Math.max(0,Math.floor(Date.now()/1000-t)):null;}
 function ageText(a){return a===null?"chưa xác minh thời điểm":a<60?a+" giây trước":a<3600?Math.floor(a/60)+" phút trước":a<86400?Math.floor(a/3600)+" giờ trước":Math.floor(a/86400)+" ngày trước";}
@@ -265,7 +265,7 @@ function utcStamp(value){
 function backupTime(n){const m=/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z(?:-[a-f0-9]{8})?\.tar\.gz$/.exec(n);return m?timestamp(Date.parse(m[1]+"-"+m[2]+"-"+m[3]+"T"+m[4]+":"+m[5]+":"+m[6]+"Z")/1000):"Chưa xác minh thời điểm";}
 function clock(){
  const ot=$("overviewClock");if(!ot)return;
- const x=cityClock.snapshot(selectedCity,Date.now(),window.goldenLocale?.()||"vi-VN"), z=$("overviewZone");
+ const x=cityClock.snapshot(selectedCity,Date.now(),window.goldenLocale?.()||"en-GB"), z=$("overviewZone");
  if(ot.textContent===x.time.slice(0,5)&&$("overviewDate").textContent===x.date&&$("overviewCity").textContent===x.city.name)return;
  ot.textContent=x.time.slice(0,5);$("overviewDate").textContent=x.date;
  if($("overviewCountry"))$("overviewCountry").textContent=x.city.country;
@@ -282,7 +282,7 @@ document.addEventListener("submit",e=>{
  telegramAction("setup",{token,alerts});
 });
 document.addEventListener("change",e=>{
- if(e.target.id==="settingsLanguage"){if(!window.goldenSetLanguage?.(e.target.value))e.target.value=window.goldenLanguage?.()||"vi";return;}
+ if(e.target.id==="settingsLanguage"){if(!window.goldenSetLanguage?.(e.target.value))e.target.value=window.goldenLanguage?.()||"en";return;}
  if(e.target.id!=="settingsCity")return;
  if(!cityClock.cities.some(c=>c.id===e.target.value))return;
  selectedCity=e.target.value;cityClock.saveCity(selectedCity);const summary=$("settingsCityValue");if(summary)summary.textContent=cityClock.cities.find(c=>c.id===selectedCity)?.name||"—";clock();
@@ -483,7 +483,7 @@ function canonicalProfiles(d){
     const fmtBytes=n=>{
       if(n===null)return "—";
       const [div,unit]=[[1099511627776,"TiB"],[1073741824,"GiB"],[1048576,"MiB"],[1024,"KiB"],[1,"B"]].find(([d])=>n>=d)||[1,"B"];
-      return (n/div).toLocaleString(window.goldenLocale?.()||"vi-VN",{maximumFractionDigits:1})+" "+unit;
+      return (n/div).toLocaleString(window.goldenLocale?.()||"en-GB",{maximumFractionDigits:1})+" "+unit;
     };
     const traffic=fmtBytes(totalBytes);
     const icons={
@@ -591,7 +591,7 @@ function vpnRowKey(o){return o.key+":"+(rowIdentity(o.c)||rowIdentity(o.p));}
 function vpnBytes(n){
  if(!Number.isSafeInteger(n)||n<0)return "—";
  const [d,u]=[[1099511627776,"TiB"],[1073741824,"GiB"],[1048576,"MiB"],[1024,"KiB"],[1,"B"]].find(([d])=>n>=d)||[1,"B"];
- return (n/d).toLocaleString(window.goldenLocale?.()||"vi-VN",{maximumFractionDigits:2})+" "+u;
+ return (n/d).toLocaleString(window.goldenLocale?.()||"en-GB",{maximumFractionDigits:2})+" "+u;
 }
 function vpnActivity(o){
  if(["DISABLED","EXPOSED","EXPIRED"].includes(o.status))return STATUS[o.status];
@@ -643,7 +643,7 @@ function backupCountdown(){
 let backupHealth=null;
 function backupShortTime(t){
  if(!Number.isSafeInteger(t)||t<1)return "—";
- return new Intl.DateTimeFormat(({vi:"vi-VN",de:"de-DE",en:"en-GB"})[window.goldenLanguage?.()]||"vi-VN",{timeZone:"Europe/Berlin",hour:"2-digit",minute:"2-digit",day:"2-digit",month:"2-digit",hour12:false}).format(new Date(t*1000));
+ return new Intl.DateTimeFormat(({vi:"vi-VN",de:"de-DE",en:"en-GB"})[window.goldenLanguage?.()]||"en-GB",{timeZone:"Europe/Berlin",hour:"2-digit",minute:"2-digit",day:"2-digit",month:"2-digit",hour12:false}).format(new Date(t*1000));
 }
 function backupShortName(n){
  const m=/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z/.exec(n||"");
@@ -1187,12 +1187,12 @@ function renderVPN(){
 }
 
 function flatPercent(value){
- return Number.isFinite(value)&&value>=0&&value<=100?value.toLocaleString(window.goldenLocale?.()||"vi-VN",{maximumFractionDigits:1})+"%":"—";
+ return Number.isFinite(value)&&value>=0&&value<=100?value.toLocaleString(window.goldenLocale?.()||"en-GB",{maximumFractionDigits:1})+"%":"—";
 }
 function writeServerMetrics(root,data){
  const bytes=(m,key)=>{
   if(!m||!Number.isSafeInteger(m[key])||m[key]<0||!Number.isSafeInteger(m.total_bytes)||m[key]>m.total_bytes)return "—";
-  return key==="free_bytes"&&m===data?.disk?vpnBytes(m[key]):Math.floor(m[key]/1048576).toLocaleString(window.goldenLocale?.()||"vi-VN")+" MiB";
+  return key==="free_bytes"&&m===data?.disk?vpnBytes(m[key]):Math.floor(m[key]/1048576).toLocaleString(window.goldenLocale?.()||"en-GB")+" MiB";
  };
  root.innerHTML=[
   ["CPU",flatPercent(data?.cpu?.percent),"pulse"],["RAM trống",bytes(data?.ram,"free_bytes"),"server"],
@@ -1269,7 +1269,7 @@ function renderSettings(){
   [["premium","Premium"],["jade","Jade"],["glass","Glass"]].map(([key,title])=>'<button type="button" data-theme="'+key+'" class="'+(theme===key?"active":"")+'" aria-pressed="'+(theme===key)+'"><i aria-hidden="true"></i>'+title+'</button>').join("")+
   '</div><label class="flat-row flat-setting"><span class="flat-copy"><strong>Làm rõ đường viền</strong></span><input id="settingsClearEdges" class="flat-toggle" type="checkbox"'+(clearEdges?" checked":"")+'></label></div></details>'+
   '<details class="settings-disclosure" id="settingsCityTitle"><summary class="flat-row">'+flatIcon("clock")+'<span class="flat-copy"><strong>Đồng hồ</strong></span><span class="settings-value" id="settingsCityValue">'+esc(cityName)+'</span></summary><div class="settings-panel"><label class="flat-row flat-setting" for="settingsCity"><span class="flat-copy"><strong>Thành phố</strong></span><select id="settingsCity">'+cityClock.cities.map(c=>'<option value="'+esc(c.id)+'"'+(selectedCity===c.id?" selected":"")+'>'+esc(c.name)+'</option>').join("")+'</select></label></div></details>'+
-  '<label class="flat-row flat-setting settings-language" for="settingsLanguage">'+flatIcon("globe")+'<span class="flat-copy"><strong>Ngôn ngữ</strong></span><select id="settingsLanguage">'+[["vi","Tiếng Việt"],["de","Deutsch"],["en","English"]].map(([key,title])=>'<option value="'+key+'"'+((window.goldenLanguage?.()||"vi")===key?" selected":"")+'>'+title+'</option>').join("")+'</select></label></section>'+
+  '<label class="flat-row flat-setting settings-language" for="settingsLanguage">'+flatIcon("globe")+'<span class="flat-copy"><strong>Ngôn ngữ</strong></span><select id="settingsLanguage">'+[["vi","Tiếng Việt"],["de","Deutsch"],["en","English"]].map(([key,title])=>'<option value="'+key+'"'+((window.goldenLanguage?.()||"en")===key?" selected":"")+'>'+title+'</option>').join("")+'</select></label></section>'+
   '<section class="flat-list"><button type="button" class="flat-row flat-link settings-telegram-link" data-view="telegram">'+flatIcon("send")+'<span class="flat-copy"><strong>Telegram</strong></span><span id="telegramSummary">'+uiBadge("neutral",canAdmin()?telegramStatusText(telegramStatus):"Chỉ xem")+'</span>'+flatIcon("next")+'</button></section>'+
   '<section class="flat-list">'+flatRow("shield","Bảo mật",DATA.access_mode==="PASSWORD_FALLBACK"?"Chế độ mật khẩu dự phòng":"WireGuard Only","security")+'</section>';
  $("settingsClearEdges")?.addEventListener("change",e=>{clearEdges=e.currentTarget.checked;applyDisplayPrefs();try{localStorage.setItem(contrastKey,clearEdges?"1":"0");}catch(_){}});

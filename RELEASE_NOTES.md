@@ -1,16 +1,12 @@
-# v1.5.1 Public Edition — Preview 2
+# Golden VPN Max v1.5.1 — Public Preview 3
 
-Privacy and documentation refresh: 106/108 source files identical to the first Preview; the non-runtime scanner and source checksum manifest are the only source changes. The first release is preserved. No feature or runtime change. [Preview 2 acceptance and full lineage](ACCEPTANCE.md).
+**International Clean Install Fix** · Ubuntu 24.04 LTS · Public pre-release (not Final).
 
-## First Preview (historical)
+- English defaults for installer, Dashboard, Doctor and Telegram; VI and DE retained.
+- Explicit human review/approval of ordered host firewall snapshots; fail closed on unknown or changed rules. More specific safe failure diagnostics.
+- Same tested Lab runtime, themes, firewall engine, DNS policy, WireGuard profile behavior, service ordering and backup cryptography. No live upgrade or private DR kit.
+- Actual fresh Ubuntu 24.04.5 AMD64 clean install on Oracle E2.1.Micro passed without manual code/rule repair, per operator. Both WireGuard profiles recorded handshakes; operator confirms client-confirmed, English Doctor 18/18, healthy fresh healthz, Dashboard by IP/domain and Full Tunnel Internet through VPS.
+- Actual Ubuntu offline suite: 283/283 per umask (566/566 total). Earlier Debian workspace still recorded 280/283 per umask because three systemd verification tests failed environment setup. The unchanged tests passed on actual Ubuntu, with expected negative-cycle exits and final exit 0. No skipped tests.
+- Still unverified on this build: three real reboots, full iPhone three-theme/DNS leak/public edge checks, live encrypted .gvb export/download/rehearsal, Telegram and Healthchecks, other providers and full DR.
 
-First public-ready source snapshot, using the existing v1.5.1 Clean Install runtime.
-
-- WireGuard Only, HOME+/Full Tunnel, Pi-hole + Unbound, the three existing themes, VI/DE/EN, existing Doctor/Telegram/Healthchecks and Backup Compact behavior retained.
-- Source packaging/privacy review, MIT for original Golden code, upstream notices and public installation instructions.
-- Three actual WebKit synthetic previews included.
-- This is not a new runtime feature release. One Telegram invalid-name help example uses iPhone-1; installer firewall help and EN/VI guides now use the same provider-neutral policy (TCP 22, UDP 51820; no public TCP/UDP 53 or TCP 8888). Runtime logic is unchanged; the existing help/resume test checks the generic port policy and all five deployment examples. No public live-upgrade or full DR package. No production data. Internal compatibility labels intentionally remain.
-
-Deployment targets include compatible Ubuntu 24.04 LTS servers on Oracle Cloud, Hetzner, DigitalOcean, Vultr and self-managed infrastructure; provider examples do not imply live certification.
-
-Marked **pre-release**: new-server install, three real reboots, client Safari and network integration, and disaster recovery on a fresh machine are still unverified. Read the acceptance and security docs before starting.
+See [Acceptance](ACCEPTANCE.md) and [sanitized evidence](docs/EVIDENCE.md) in the named ZIP. It contains the same inner source as the checksum-pinned Lab; outer documentation/checksums have been refreshed. Earlier releases are preserved. Volunteer testing on disposable new VPSs only; no paid services or donations.

@@ -1,6 +1,15 @@
+> **PUBLIC PREVIEW 3:** Disposable clean test machine only. Not Final or production-ready. Verify the named release ZIP hash. Do not test by upgrading a running Golden VPS.
+
+## International installer and firewall approval
+
+- Default interface, installer, Doctor and outgoing Telegram messages are English. For Vietnamese or German installation, explicitly select `sudo env GOLDEN_LANGUAGE=vi bash install.sh --trial` or `sudo env GOLDEN_LANGUAGE=de bash install.sh --trial`. Dashboard language is selected in Settings. For CLI use `sudo env GOLDEN_LANGUAGE=vi golden doctor` (or de). For Telegram use `sudo golden telegram language en` (or vi/de), a local display preference, not an authorization change.
+- With existing provider rules, the installer displays the ordered base and extended firewall snapshots before enabling forwarding/DNS. Compare each line with the machine's authorized policy. If the displayed rules are all known and expected, type the exact `APPROVE hostname digest` phrase displayed by the installer. If any rule is unknown, press Enter to stop. Never copy approval from a different host.
+- This explicitly saves root-only snapshot metadata, not imported firewall rules. A changed snapshot or unsafe file stops the install. Existing approval files are never overwritten. Return using the same installer to resume; investigate unfamiliar drift rather than disabling firewall checks.
+- Keep provider console and direct SSH available, with TCP 22 from trusted sources and UDP 51820 from intended clients. Never expose DNS TCP/UDP 53 or Dashboard TCP 8888, including IPv6. Golden cannot verify external provider policy. No flush, no automatic approval of unfamiliar rules.
+
 # Clean Install on a new VPS
 
-**Experimental install only.** Intended for compatible fresh Ubuntu 24.04 LTS servers on any provider, including self-managed infrastructure. No Oracle account or Oracle-specific instance type is required. Actual installation on each provider is not yet certified.
+**Experimental install only.** Intended for compatible fresh Ubuntu 24.04 LTS servers on any provider, including self-managed infrastructure. No Oracle account or Oracle-specific instance type is required. A clean Oracle E2.1.Micro installation passed per operator; other providers and full acceptance remain unverified.
 
 Prerequisites:
 - Dedicated full VM or physical host (AMD64 or ARM64), with systemd as PID 1 and kernel/network privileges for WireGuard and iptables/ip6tables; not a restricted container.
@@ -38,27 +47,31 @@ These are configuration examples, not evidence that these providers have passed 
 
 Golden manages and checks its own host iptables/ip6tables rules. It cannot inspect external cloud security lists, NSGs, firewall groups, routers, NAT or other packet filters outside its checked host tables. Active UFW, unsupported host rules, existing services or any unfamiliar firewall snapshot can cause a safety STOP or CHECK. Use a fresh compatible machine and review its host policy without disabling protections; do not flush rules, turn off UFW on an existing server, or automatically approve unrelated rules. Preserve provider-supplied link-local rules. If the machine cannot meet the exact-check, stop rather than bypass it. Read [SECURITY_MODEL.md](SECURITY_MODEL.md) and [SUPPLY_CHAIN.md](SUPPLY_CHAIN.md).
 
-Transfer both named release files to your home directory (e.g. with Termius SFTP). The expected digest below is the checksum published for the exact release asset; confirm it through a trusted channel in addition to verifying the sidecar. A checksum alone is not publisher authentication. No signature is provided. The source on GitHub is available for inspection and contribution; install from the named, verified Release ZIP, not the automatic source archive or a moving branch.
+Transfer both named release files to your home directory (e.g. with Termius SFTP). Use the pinned SHA-256 published in the [Preview 3 release](https://github.com/ziegepapa/golden-vpn-max-public/releases/tag/v1.5.1-public-preview.3) via a trusted channel, in addition to the sidecar. A checksum alone is not publisher authentication. No signature is provided.
 
 ## 2. Verify and extract (normal user)
 ~~~bash
 cd "$HOME"
-z=Golden_VPN_Max_v1.5.1_Public_Edition_Preview_2.zip
-printf '%s  %s\n' '196fc9b68d8462add452f4e4ae8d83aac337a411bea19e6275e2615f4c501710' "$z" | sha256sum --strict -c - &&
+z=Golden_VPN_Max_v1.5.1_Public_Edition_Preview_3.zip
+read -r -p 'SHA-256 published separately in the Preview 3 release: ' expected
+[[ $expected =~ ^[0-9a-f]{64}$ ]] &&
+  printf '%s  %s\n' "$expected" "$z" | sha256sum --strict -c - &&
   sha256sum --strict -c "$z.sha256"
 ~~~
-Only continue if both checks report OK. If either check fails, STOP; do not extract or execute the archive.
+Only continue on OK.
 ~~~bash
 (
   set -euo pipefail
   umask 077
   cd "$HOME"
-  z=Golden_VPN_Max_v1.5.1_Public_Edition_Preview_2.zip
-  printf '%s  %s\n' '196fc9b68d8462add452f4e4ae8d83aac337a411bea19e6275e2615f4c501710' "$z" | sha256sum --strict -c -
+  z=Golden_VPN_Max_v1.5.1_Public_Edition_Preview_3.zip
+  read -r -p 'SHA-256 published separately in the Preview 3 release: ' expected
+  [[ $expected =~ ^[0-9a-f]{64}$ ]]
+  printf '%s  %s\n' "$expected" "$z" | sha256sum --strict -c -
   sha256sum --strict -c "$z.sha256"
   d=$(mktemp -d "$HOME/golden-public.XXXXXX")
   unzip -q "$z" -d "$d"
-  cd "$d/Golden_VPN_Max_v1.5.1_Public_Edition_Preview_2"
+  cd "$d/Golden_VPN_Max_v1.5.1_Public_Edition_Preview_3"
   sha256sum --strict --quiet -c SHA256SUMS
   cd golden-vpn-max
   python3 -IB pack_manifest.py --check
@@ -79,7 +92,7 @@ Select **3** to check the machine without installing, then exit. On a confirmed 
 - Use SFTP to transfer only your newly generated HOME+ and Full Tunnel .conf files from ~/Golden-VPN-iPhone/ to your own device. Import in WireGuard. Keep private profiles private; remove download copies once safely imported.
 - Open http://10.66.66.1:8888 while connected with a trusted admin profile, check both tunnel modes and DNS, and confirm the dashboard and DNS are inaccessible publicly.
 - Optionally configure a new bot via Dashboard and a new external check via [HEALTHCHECKS.md](HEALTHCHECKS.md). Never reuse someone else's secrets.
-- Verify firewall, Doctor, service/timer status, endpoint connectivity, anti-leak behavior, iPhone UI, alerts and three reboots with the [live acceptance checklist](ACCEPTANCE.md#live-acceptance-checklist-not-yet-verified). Export and verify an encrypted backup outside this server.
+- Verify firewall, Doctor, service/timer status, endpoint connectivity, anti-leak behavior, iPhone UI, alerts and three reboots with the [acceptance checklist](ACCEPTANCE.md). Export and verify an encrypted backup outside this server.
 - Treat old labels in internal paths and checkpoints as compatibility identifiers, not a command to install an older version.
 
-The installer doesn't provide a public HTTPS dashboard, full IPv6 Internet or a public DNS resolver. Clean Install is not yet live-certified.
+The installer doesn't provide a public HTTPS dashboard, full IPv6 Internet or a public DNS resolver. Clean Install passed on one Oracle test VM; full acceptance and wider compatibility remain unverified.

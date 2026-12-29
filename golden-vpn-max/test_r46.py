@@ -112,7 +112,7 @@ class R45TransitionTests(unittest.TestCase):
     def test_run_lock_held_stops_safely(self):
         lock=open(self.state/'run.lock','a+'); self.addCleanup(lock.close)
         fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
-        with self.patches(),self.assertRaisesRegex(g.Stop,'Đang có bộ cài chạy'):
+        with self.patches(),self.assertRaisesRegex(g.Stop,'Installer is already running'):
             g.install_programs(dict(self.cp))
         for rel,data in OLD.items(): self.assertEqual((self.app/rel).read_bytes(),data)
         self.assert_preserved()

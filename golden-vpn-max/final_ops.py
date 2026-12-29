@@ -1,7 +1,7 @@
 """Install only the local Ops companion of a completed clean bootstrap."""
 import hashlib, os, stat
 from pathlib import Path
-from installer import Stop, STEPS, svc
+from installer import Stop, STEPS, svc, L
 from safeio import directory, get, mkdir, read, write
 
 BASE=Path('/var/lib/golden-clean')
@@ -29,15 +29,15 @@ def exact_file(path, data, mode, previous=None, previous_sha256=()):
             # 0600/0700 instead of 0644/0755, so rerun rejected its own
             # Ops files. Repair safe mode drift only.
             if path.stat().st_mode & 0o022:
-                raise Stop('Tệp cài Ops không khớp; không ghi đè.')
+                raise Stop(L('Tệp cài Ops không khớp; không ghi đè.','Ops installation file differs; refusing to overwrite it.','Ops-Installationsdatei weicht ab; Überschreiben verweigert.'))
             os.chmod(path,mode); return True
         reviewed=(previous is not None and old==previous) or hashlib.sha256(old).hexdigest() in set(previous_sha256)
         if not reviewed or path.stat().st_mode & 0o022:
-            raise Stop('Tệp cài Ops không khớp; không ghi đè.')
+            raise Stop(L('Tệp cài Ops không khớp; không ghi đè.','Ops installation file differs; refusing to overwrite it.','Ops-Installationsdatei weicht ab; Überschreiben verweigert.'))
     write(path,data,private=False,mode=mode)
     os.chmod(path,mode)  # pin exact mode despite installer umask 077
     if stat.S_IMODE(path.stat().st_mode)!=mode:
-        raise Stop('Tệp cài Ops không khớp; không ghi đè.')
+        raise Stop(L('Tệp cài Ops không khớp; không ghi đè.','Ops installation file differs; refusing to overwrite it.','Ops-Installationsdatei weicht ab; Überschreiben verweigert.'))
     return True
 
 def ensure_dir(path, mode):
@@ -50,7 +50,7 @@ def ensure_dir(path, mode):
     try:
         st=os.fstat(fd)
         if st.st_uid!=0 or st.st_mode & 0o022:
-            raise Stop('Thư mục Ops không an toàn.')
+            raise Stop(L('Thư mục Ops không an toàn.','Unsafe Ops directory.','Unsicheres Ops-Verzeichnis.'))
         if stat.S_IMODE(st.st_mode)!=mode:
             os.fchmod(fd,mode)
     finally:
@@ -67,7 +67,7 @@ def install(state):
         or state.get('machine')!=Path('/etc/machine-id').read_text().strip()
         or state.get('done')!=list(STEPS)
         or get(ROOT/'migration-done.json').get('version')!='1.4'):
-        raise Stop('Ops chỉ dùng với bộ cài sạch đã xác minh.')
+        raise Stop(L('Ops chỉ dùng với bộ cài sạch đã xác minh.','Ops requires a verified clean installation.','Ops erfordert eine verifizierte Neuinstallation.'))
     from migration import AGENT_NEW, AGENT_OLD, AGENT_TIMER
     ensure_dir(OPS_HOME,0o755)
     mkdir(OPS_PRIVATE)

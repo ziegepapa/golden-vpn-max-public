@@ -184,8 +184,10 @@ def collect_telegram():
  if any((ROOT/n).exists() or (ROOT/n).is_symlink() for n in ('migration-journal.json','peer-journal.json','upgrade-v14-pending')):return blank()
  gravity=gravity_status()
  return build(h,units,mode,counts,res,bk,dashboard,int(time.time()),boot_tag(),gravity)
+from telegram_locale import localize_text,selected_language
+
 def publish_telegram():
  d=attempt(collect_telegram) or blank()
  d=validate(d)
  write(PUBLIC,json.dumps(d,ensure_ascii=False,separators=(',',':'),allow_nan=False).encode(),private=False,mode=0o644)
- print('Golden Ops: ảnh chụp Telegram đã cập nhật.' if d['observed'] else 'Golden Ops: chưa xác minh dữ liệu Telegram.')
+ print(localize_text('Golden Ops: ảnh chụp Telegram đã cập nhật.' if d['observed'] else 'Golden Ops: chưa xác minh dữ liệu Telegram.', selected_language()))

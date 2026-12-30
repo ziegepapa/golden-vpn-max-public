@@ -12,7 +12,7 @@ Self-hosted WireGuard VPN · Private DNS · Mobile-first dashboard
 
 *Public pre-release for disposable test servers — not Final or production-ready.*
 
-[Download Public Preview 3](https://github.com/ziegepapa/golden-vpn-max-public/releases/tag/v1.5.1-public-preview.3) · [Get started](INSTALL.md) · [Browse source](golden-vpn-max/) · [Tiếng Việt](INSTALL.vi.md) · [Security](SECURITY.md) · [Test evidence](ACCEPTANCE.md) · [Volunteer testing](https://github.com/ziegepapa/golden-vpn-max-public/issues/1)
+[Download Public Preview 3](https://github.com/ziegepapa/golden-vpn-max-public/releases/tag/v1.5.1-public-preview.3) · [Get started](INSTALL.md) · [Browse source](golden-vpn-max/) · [Tiếng Việt](INSTALL.vi.md) · [Security](SECURITY.md) · [Test evidence](ACCEPTANCE.md) · [Volunteer testing](https://github.com/ziegepapa/golden-vpn-max-public/discussions/2)
 
 </div>
 
@@ -22,7 +22,7 @@ Self-hosted WireGuard VPN · Private DNS · Mobile-first dashboard
 
 > **Public Preview, not a production recommendation.** English-default installer, Dashboard, Doctor and Telegram; VI/DE retained. The installer explicitly reviews and approves ordered host firewall snapshots without manual rule repair or automatic approval of unknown rules. One Oracle E2.1.Micro clean install passed per operator; other providers, reboot and complete integration checks are not yet verified.
 
-> **Calling volunteer testers!** Help validate the Public Preview on a disposable Ubuntu 24.04 VPS. [Join the test call / Tham gia thử nghiệm](https://github.com/ziegepapa/golden-vpn-max-public/issues/1). Feedback is welcome; no payment is requested.
+> **Calling volunteer testers!** Help validate the Public Preview on a disposable Ubuntu 24.04 VPS. [Join the test call / Tham gia thử nghiệm](https://github.com/ziegepapa/golden-vpn-max-public/discussions/2). Feedback is welcome; no payment is requested.
 
 ## What you get
 
@@ -129,6 +129,6 @@ printf '%s  %s\n' \
 
 ## Support the project
 
-Golden is a free community project in Public Preview. **Volunteer testing is the current priority.** Stars, sanitized bug reports, translations and source contributions are welcome. [Join the test call](https://github.com/ziegepapa/golden-vpn-max-public/issues/1) or read [CONTRIBUTING.md](CONTRIBUTING.md). No donations, paid installation, hosted VPN or support SLA are offered.
+Golden is a free community project in Public Preview. **Volunteer testing is the current priority.** Stars, sanitized bug reports, translations and source contributions are welcome. [Join the test call](https://github.com/ziegepapa/golden-vpn-max-public/discussions/2) or read [CONTRIBUTING.md](CONTRIBUTING.md). No donations, paid installation, hosted VPN or support SLA are offered.
 
 Golden's own code is available under the [MIT license](LICENSE). Upstream projects and downloaded lists retain their respective licenses. Golden is independent and is not endorsed by those upstream projects.

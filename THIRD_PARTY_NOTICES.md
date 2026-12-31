@@ -15,7 +15,7 @@ This source distribution invokes or downloads the following separate projects at
 | HaGeZi DNS blocklists (Multi Normal) | GPL-3.0; source-specific rights/terms can apply | [LICENSE](https://github.com/hagezi/dns-blocklists/blob/main/LICENSE), [sources](https://github.com/hagezi/dns-blocklists/blob/main/sources.md) |
 | Python | PSF and component licenses | [License](https://docs.python.org/3/license.html) |
 | pyca/cryptography | Apache-2.0 OR BSD-3-Clause | [LICENSE](https://github.com/pyca/cryptography/blob/main/LICENSE) |
-| Ubuntu / OS packages | Package-specific; see installed /usr/share/doc/<package>/copyright | [Ubuntu packages](https://packages.ubuntu.com/noble/) |
+| Ubuntu / OS packages | Package-specific; see installed /usr/share/doc/<package>/copyright | [Ubuntu packages](https://packages.ubuntu.com/en/noble/) |
 | Telegram Bot API | External service; service terms apply | [Bot API](https://core.telegram.org/bots/api) |
 | Healthchecks | Optional external service; service terms apply | [Documentation](https://healthchecks.io/docs/) |
 | ipify | External IP lookup used during setup | [Project](https://www.ipify.org/) |

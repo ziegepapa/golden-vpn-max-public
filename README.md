@@ -8,7 +8,7 @@ Self-hosted WireGuard VPN · Private DNS · Mobile-first dashboard
 
 **v1.5.1 Public Preview 3 — International Clean Install Fix** · Ubuntu 24.04 LTS · MIT (Golden code) · EN (default) / VI / DE
 
-**566 / 566 actual Ubuntu offline test executions passed** · Oracle E2.1.Micro clean install passed (operator-confirmed) · No public dashboard
+**566 / 566 actual Ubuntu offline test executions passed** · Oracle E2.1.Micro clean install passed (operator-confirmed) · VPN-only dashboard by design
 
 *Public pre-release for disposable test servers — not Final or production-ready.*
 
@@ -20,7 +20,7 @@ Self-hosted WireGuard VPN · Private DNS · Mobile-first dashboard
 
 *Actual shipped dashboard rendered with English selected and synthetic data; Jade VPN, Premium Overview and Glass Server & DNS. Not a real iPhone or live server test.*
 
-> **Public Preview, not a production recommendation.** English-default installer, Dashboard, Doctor and Telegram; VI/DE retained. The installer explicitly reviews and approves ordered host firewall snapshots without manual rule repair or automatic approval of unknown rules. One Oracle E2.1.Micro clean install passed per operator; other providers, reboot and complete integration checks are not yet verified.
+> **Public Preview, not a production recommendation.** English-default installer, Dashboard, Doctor and Telegram; VI/DE retained. The installer requires explicit human review and approval of ordered host firewall snapshots; unknown rules are not automatically approved. One Oracle E2.1.Micro clean install passed without manual code or rule repair per operator; other providers, reboot and complete integration checks are not yet verified.
 
 > **Calling volunteer testers!** Help validate the Public Preview on a disposable Ubuntu 24.04 VPS. [Join the test call / Tham gia thử nghiệm](https://github.com/ziegepapa/golden-vpn-max-public/discussions/2). Feedback is welcome; no payment is requested.
 
@@ -108,6 +108,7 @@ The source directory contains the 114-file source/test tree byte-identical to th
 | HOME+ and Full Tunnel, Dashboard and Internet | Both handshakes captured; client testing operator-confirmed |
 | Three real reboots for this release, full iPhone theme/DNS leak/public edge testing | Not verified |
 | Live encrypted .gvb export/rehearsal, Telegram, Healthchecks, full DR | Not verified |
+| Other providers/ARM64, independent security audit | Not verified |
 
 Verify the separate public release ZIP against the published digest, then verify the sidecar (both files must be present):
 

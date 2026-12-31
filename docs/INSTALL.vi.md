@@ -1,5 +1,7 @@
 > **PUBLIC PREVIEW 3:** Máy thử Ubuntu sạch, không nâng cấp máy đang chạy. Chưa phải Final hoặc bản production-ready.
 
+> **Tình trạng nguồn tải (31/12/2026):** Feed HaGeZi Multi Normal bắt buộc trả về HTTP 404. Hoãn cài mới trong lúc feed chưa truy cập được; Preview 3 có thể STOP ở bước DNS/Gravity. Không thay feed hoặc ép vượt kiểm tra. Xem [ghi chú nguồn tải](../THIRD_PARTY_NOTICES.md#upstream-availability-note-31-december-2026).
+
 Installer mặc định tiếng Anh. Chọn tiếng Việt bằng `sudo env GOLDEN_LANGUAGE=vi bash install.sh --trial` hoặc tiếng Đức bằng `sudo env GOLDEN_LANGUAGE=de bash install.sh --trial`. CLI: `sudo env GOLDEN_LANGUAGE=vi golden doctor`. Telegram: `sudo golden telegram language vi`. Dashboard đổi ở Settings.
 
 Khi thấy bản rà soát firewall, đối chiếu từng rule nền và mở rộng với chính sách máy và nhà cung cấp. Chỉ khi nhận ra và chấp nhận toàn bộ, nhập cụm `APPROVE hostname digest` chính xác mà installer hiển thị. Nếu có rule lạ, Enter để dừng; không flush, không lấy phê duyệt máy khác, không ghi đè phê duyệt cũ. Giữ SSH TCP 22, VPN UDP 51820; không mở DNS 53 hay Dashboard 8888 ra Internet.

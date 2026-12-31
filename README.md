@@ -22,6 +22,8 @@ Self-hosted WireGuard VPN · Private DNS · Mobile-first dashboard
 
 > **Public Preview, not a production recommendation.** English-default installer, Dashboard, Doctor and Telegram; VI/DE retained. The installer requires explicit human review and approval of ordered host firewall snapshots; unknown rules are not automatically approved. One Oracle E2.1.Micro clean install passed without manual code or rule repair per operator; other providers, reboot and complete integration checks are not yet verified.
 
+> **Upstream availability (31 December 2026):** The HaGeZi Multi Normal feed used by this frozen release returned HTTP 404. Fresh installation may STOP at DNS/Gravity setup; defer installation while the required feed is unavailable. Do not substitute feeds or bypass a STOP. See the [dated upstream notice](THIRD_PARTY_NOTICES.md#upstream-availability-note-31-december-2026).
+
 > **Calling volunteer testers!** Help validate the Public Preview on a disposable Ubuntu 24.04 VPS. [Join the test call / Tham gia thử nghiệm](https://github.com/ziegepapa/golden-vpn-max-public/discussions/2). Feedback is welcome; no payment is requested.
 
 ## What you get

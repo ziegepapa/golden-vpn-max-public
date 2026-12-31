@@ -1,0 +1,123 @@
+name: Preview 3.1 isolated acceptance (not a release)
+on:
+  push:
+    branches: ['qa/preview-3.1-isolated-acceptance']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ubuntu-offline:
+    name: Ubuntu 24.04 — 303 x two umasks + systemd fixture
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Install test dependencies from Ubuntu repositories
+        run: |
+          sudo apt-get -o Acquire::Retries=3 update
+          sudo apt-get install -y --no-install-recommends python3-cryptography nodejs bubblewrap iptables iproute2 sqlite3 dnsutils curl
+          cat /etc/os-release
+          python3 -c 'import cryptography; print(cryptography.__version__)'
+          node --version
+      - name: Verify exact candidate manifest and run full suite
+        shell: bash
+        run: |
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/preview31-offline"
+          sha256sum --strict -c SHA256SUMS > "$RUNNER_TEMP/preview31-offline/outer-manifest.log"
+          cd golden-vpn-max
+          export PYTHONDONTWRITEBYTECODE=1
+          set +e
+          bash tests/verify_offline.sh 2>&1 | tee "$RUNNER_TEMP/preview31-offline/suite.log"
+          result=${PIPESTATUS[0]}
+          set -e
+          if [ "$result" != 0 ]; then
+            # The fail-fast original runner may stop before the second mask. Run
+            # both exact unittest invocations for complete diagnostics, not a pass.
+            set +e
+            for mask in 022 077; do
+              (umask "$mask"; python3 -B -m unittest discover -v) 2>&1 | tee "$RUNNER_TEMP/preview31-offline/diagnostic-$mask.log"
+              echo "diagnostic umask $mask exit ${PIPESTATUS[0]}"
+            done
+            exit "$result"
+          fi
+          test "$(grep -Ec '^Ran 303 tests in ' "$RUNNER_TEMP/preview31-offline/suite.log")" = 2
+          test "$(grep -xc '^OK' "$RUNNER_TEMP/preview31-offline/suite.log")" = 2
+          python3 -IB pack_manifest.py --check
+          echo 'PASS 303/303 x 2 = 606/606' | tee "$RUNNER_TEMP/preview31-offline/result.txt"
+      - name: Verify exact timer/service and simulate calendar
+        if: always()
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/preview31-offline"
+          python3 -B .github/qa/preview31-timer.py "$GITHUB_WORKSPACE/golden-vpn-max" "$RUNNER_TEMP/golden-units"
+          systemd-analyze verify --man=no "$RUNNER_TEMP/golden-units/golden-blocklists.service" "$RUNNER_TEMP/golden-units/golden-blocklists.timer" 2>&1 | tee "$RUNNER_TEMP/preview31-offline/systemd-verify.log"
+          systemd-analyze calendar daily --iterations=3 2>&1 | tee "$RUNNER_TEMP/preview31-offline/calendar.log"
+          cd golden-vpn-max
+          python3 -B -m unittest -v test_blocklists 2>&1 | tee "$RUNNER_TEMP/preview31-offline/cache-fixtures.log"
+          echo 'PASS static systemd verify and calendar/fixture simulation; no timer was enabled'
+      - name: Preserve offline logs
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: preview31-ubuntu-offline-evidence
+          path: ${{ runner.temp }}/preview31-offline/
+          if-no-files-found: warn
+          retention-days: 30
+  ubuntu-gravity:
+    name: Ubuntu 24.04 disposable VM — isolated official Pi-hole FTL
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Start official pinned-release Pi-hole in isolated Docker network
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/preview31-gravity" "$RUNNER_TEMP/preview31-pihole-data"
+          test ! -e /var/lib/golden-blocklists
+          sudo install -d -m 0755 /var/lib/golden-blocklists
+          image='pihole/pihole:2026.12.0'
+          docker pull "$image"
+          docker image inspect "$image" --format '{{json .RepoDigests}}' | tee "$RUNNER_TEMP/preview31-gravity/image-digest.txt"
+          name="golden-preview31-$GITHUB_RUN_ID"
+          # Disposable container; no public ports, no host network, no host DNS
+          # configuration mounted. Only isolated temporary DB and read-only list files.
+          docker run -d --name "$name" --network bridge \
+            -e TZ=UTC -e FTLCONF_dns_listeningMode=LOCAL \
+            -e FTLCONF_dns_upstreams='1.1.1.1;8.8.8.8' \
+            -e FTLCONF_dns_blocking_mode=NULL -e FTLCONF_webserver_port='' \
+            -v "$RUNNER_TEMP/preview31-pihole-data:/etc/pihole" \
+            -v /var/lib/golden-blocklists:/var/lib/golden-blocklists:ro "$image"
+          ready=false
+          for i in {1..90}; do
+            if docker exec "$name" sh -c 'test -s /etc/pihole/gravity.db && pihole status | grep -qi enabled' 2>/dev/null; then ready=true; break; fi
+            sleep 2
+          done
+          test "$ready" = true
+          docker exec "$name" pihole-FTL -v | tee "$RUNNER_TEMP/preview31-gravity/ftl-version.txt"
+      - name: Validate live feeds, run native Gravity and isolate fault/recovery cases
+        shell: bash
+        run: |
+          set -euo pipefail
+          sha256sum --strict -c SHA256SUMS > "$RUNNER_TEMP/preview31-gravity/outer-manifest.log"
+          (cd golden-vpn-max && python3 -IB pack_manifest.py --check)
+          sudo env GITHUB_ACTIONS=true RUNNER_ENVIRONMENT="$RUNNER_ENVIRONMENT" PYTHONDONTWRITEBYTECODE=1 \
+            /usr/bin/python3 -B .github/qa/preview31-gravity.py "$GITHUB_WORKSPACE/golden-vpn-max" \
+            "$RUNNER_TEMP/preview31-pihole-data" "golden-preview31-$GITHUB_RUN_ID" \
+            2>&1 | tee "$RUNNER_TEMP/preview31-gravity/acceptance.log"
+      - name: Destroy disposable container (no production access)
+        if: always()
+        run: docker rm -f "golden-preview31-$GITHUB_RUN_ID" || true
+      - name: Preserve sanitized Gravity evidence (not data or credentials)
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: preview31-native-gravity-evidence
+          path: ${{ runner.temp }}/preview31-gravity/
+          if-no-files-found: warn
+          retention-days: 30

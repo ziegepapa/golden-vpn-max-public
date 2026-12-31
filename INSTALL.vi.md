@@ -1,3 +1,5 @@
+> **Ứng viên Preview 3.1 — CHƯA PHÁT HÀNH.** Nội dung Preview 3 bên dưới là hồ sơ bản phát hành 29/12, không phải kết quả nghiệm thu ứng viên. Xem [thiết kế và nghiệm thu còn thiếu](docs/BLOCKLIST_RESILIENCE.md). Không cài trên production.
+
 > **PUBLIC PREVIEW 3:** Máy thử Ubuntu sạch, không nâng cấp máy đang chạy. Chưa phải Final hoặc bản production-ready.
 
 > **Tình trạng nguồn tải (31/12/2026):** Feed HaGeZi Multi Normal bắt buộc trả về HTTP 404. Hoãn cài mới trong lúc feed chưa truy cập được; Preview 3 có thể STOP ở bước DNS/Gravity. Không thay feed hoặc ép vượt kiểm tra. Xem [ghi chú nguồn tải](THIRD_PARTY_NOTICES.md#upstream-availability-note-31-december-2026).

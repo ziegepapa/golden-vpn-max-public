@@ -4,6 +4,7 @@ from pathlib import Path
 from unittest.mock import patch
 from types import SimpleNamespace
 import installer as g
+from test_clean_adlists import fixture_refresh
 import services
 
 class InstallerRegression(unittest.TestCase):
@@ -18,9 +19,19 @@ class InstallerRegression(unittest.TestCase):
                 self.assertEqual(args,['pihole','-g']); seen.append('/usr/local/bin/pihole')
             return subprocess.CompletedProcess(args,0,'93.184.216.34\n')
         s={}
-        with patch.dict(os.environ,PATH=path),patch.object(g.subprocess,'run',side_effect=execute),patch.object(g,'unit'),patch.object(g,'seed_default_adlists'),patch.object(g,'verify_default_adlists',return_value=True),patch.object(g,'apply_dns_policy') as policy:
+        with patch.dict(os.environ,PATH=path),patch.object(g.subprocess,'run',side_effect=execute),patch.object(g,'unit'),patch.object(g.blocklists,'refresh',side_effect=fixture_refresh),patch.object(g,'seed_default_adlists'),patch.object(g,'verify_default_adlists',return_value=True),patch.object(g,'apply_dns_policy') as policy:
             g.stage_dns(s)
         self.assertEqual(seen,['/usr/local/bin/pihole']); self.assertTrue(s['dns_policy_v12']); policy.assert_called_once()
+    def test_apt_signed_metadata_failure_stops_before_install(self):
+        with patch.object(g,'run',return_value=None) as execute,self.assertRaisesRegex(g.Stop,'signed metadata'):
+            g.apt('synthetic-package')
+        self.assertEqual(execute.call_count,1)
+        self.assertIn('APT::Update::Error-Mode=any',execute.call_args.args[0])
+    def test_apt_signed_metadata_then_install_with_retry(self):
+        with patch.object(g,'run',return_value='') as execute:g.apt('synthetic-package')
+        self.assertEqual(execute.call_count,2)
+        self.assertIn('Acquire::Retries=3',execute.call_args.args[0])
+        self.assertIn('install',execute.call_args.args[0])
     def test_missing_and_timeout(self):
         with patch.dict(os.environ,GOLDEN_LANGUAGE='vi'), self.assertRaisesRegex(g.Stop,'Thiếu lệnh: golden-nonexistent-command'):
             g.run(['golden-nonexistent-command'])

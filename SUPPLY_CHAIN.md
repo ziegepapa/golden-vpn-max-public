@@ -1,5 +1,7 @@
 # Pi-hole installation and supply-chain limits
 
+> **Preview 3.1 development candidate — NOT RELEASED.** This tree contains the separate blocklist resilience candidate; Preview 3 claims below are historical evidence for the frozen December 29 release, not this candidate. See the [design and pending acceptance](docs/BLOCKLIST_RESILIENCE.md). Do not use this tree on production.
+
 ## What the Public Preview verifies
 
 The published Golden ZIP and its internal manifests verify Golden's exact package bytes. They do **not** pin every dependency downloaded during installation. A clean installation still uses the official Pi-hole HTTPS installer at https://install.pi-hole.net (including HTTPS redirects) and records a local receipt. Ubuntu packages, Pi-hole Core/Web/FTL and gravity/blocklist contents can change after the ZIP is produced. The installer executes downloaded code with root privileges, so the provisioning host and upstream distribution infrastructure are trusted at installation time.

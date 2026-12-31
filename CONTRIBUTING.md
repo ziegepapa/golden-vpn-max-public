@@ -1,5 +1,7 @@
 # Contributing
 
+> **Preview 3.1 development candidate — NOT RELEASED.** This tree contains the separate blocklist resilience candidate; Preview 3 claims below are historical evidence for the frozen December 29 release, not this candidate. See the [design and pending acceptance](docs/BLOCKLIST_RESILIENCE.md). Do not use this tree on production.
+
 Thank you for trying Golden. Share volunteer test feedback in the [Preview 3 Discussion](https://github.com/ziegepapa/golden-vpn-max-public/discussions/2). Report reproducible public-preview problems with the release checksum, Ubuntu version, test steps and sanitized output. Do not attach real configurations, backups, logs, QR codes or tokens. See [SECURITY.md](SECURITY.md) for security reports.
 
 ## Browse and contribute

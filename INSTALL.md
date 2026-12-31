@@ -1,3 +1,5 @@
+> **Preview 3.1 development candidate — NOT RELEASED.** This tree contains the separate blocklist resilience candidate; Preview 3 claims below are historical evidence for the frozen December 29 release, not this candidate. See the [design and pending acceptance](docs/BLOCKLIST_RESILIENCE.md). Do not use this tree on production.
+
 > **PUBLIC PREVIEW 3:** Disposable clean test machine only. Not Final or production-ready. Verify the named release ZIP hash. Do not test by upgrading a running Golden VPS.
 
 > **Upstream availability (31 December 2026):** The required HaGeZi Multi Normal feed returned HTTP 404. Defer fresh installation while it is unavailable; Preview 3 can STOP at DNS/Gravity setup. Do not substitute a feed or bypass checks. See the [dated upstream notice](THIRD_PARTY_NOTICES.md#upstream-availability-note-31-december-2026).

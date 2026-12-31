@@ -3,6 +3,7 @@ import fcntl, hashlib, json, os, subprocess, tempfile, unittest
 from pathlib import Path
 from unittest.mock import patch
 import installer as g
+from test_clean_adlists import fixture_refresh
 
 OLD={rel:('old-'+rel).encode() for rel in g.PROGRAM_TRANSACTION}
 NEW={rel:('new-'+rel).encode() for rel in g.PROGRAM_TRANSACTION}
@@ -49,7 +50,7 @@ class ResumeR41Tests(unittest.TestCase):
         def execute(args,**kw):
             if args[0]=='pihole': seen.append(args)
             return subprocess.CompletedProcess(args,0,'93.184.216.34\n')
-        with patch.object(g.subprocess,'run',side_effect=execute),patch.object(g,'unit'),patch.object(g,'seed_default_adlists'),patch.object(g,'verify_default_adlists',return_value=True),patch.object(g,'apply_dns_policy'):
+        with patch.object(g.subprocess,'run',side_effect=execute),patch.object(g,'unit'),patch.object(g.blocklists,'refresh',side_effect=fixture_refresh),patch.object(g,'seed_default_adlists'),patch.object(g,'verify_default_adlists',return_value=True),patch.object(g,'apply_dns_policy'):
             g.stage_dns(state)
         self.assertEqual(seen,[['pihole','-g']]); self.assertTrue(state['dns_policy_v12'])
     def test_foreign_hash_blocked(self):

@@ -1,5 +1,7 @@
 # Golden VPN Max v1.5.1 Public Preview 3 — Acceptance
 
+> **Preview 3.1 development candidate — NOT RELEASED.** This tree contains the separate blocklist resilience candidate; Preview 3 claims below are historical evidence for the frozen December 29 release, not this candidate. See the [design and pending acceptance](BLOCKLIST_RESILIENCE.md). Current candidate results and VPS procedure: [Candidate acceptance](../CANDIDATE_ACCEPTANCE.md). Do not use this tree on production.
+
 Evidence dated 28 December 2026 · [Preview 3 released 29 December 2026](https://github.com/ziegepapa/golden-vpn-max-public/releases/tag/v1.5.1-public-preview.3) · International Clean Install Fix · **Public pre-release; not Final or production-ready.**
 
 ## Scope and lineage

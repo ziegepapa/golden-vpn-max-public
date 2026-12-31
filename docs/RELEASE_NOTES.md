@@ -1,5 +1,7 @@
 # Golden VPN Max v1.5.1 — Public Preview 3
 
+> **Preview 3.1 development candidate — NOT RELEASED.** This tree contains the separate blocklist resilience candidate; Preview 3 claims below are historical evidence for the frozen December 29 release, not this candidate. See the [design and pending acceptance](BLOCKLIST_RESILIENCE.md). Do not use this tree on production.
+
 **International Clean Install Fix** · Ubuntu 24.04 LTS · Public pre-release (not Final).
 
 - English defaults for installer, Dashboard, Doctor and Telegram; VI and DE retained.

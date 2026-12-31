@@ -1,5 +1,7 @@
 # Third-party notices and distribution scope
 
+> **Preview 3.1 development candidate — NOT RELEASED.** This tree contains the separate blocklist resilience candidate; Preview 3 claims below are historical evidence for the frozen December 29 release, not this candidate. See the [design and pending acceptance](docs/BLOCKLIST_RESILIENCE.md). Do not use this tree on production.
+
 Golden VPN Max's own original code, documentation and UI assets are offered under MIT, with the project owner's approval. Upstream names identify interoperability only, not endorsement.
 
 This source distribution invokes or downloads the following separate projects at installation or runtime. It does not contain their binaries, upstream installer, OS image, third-party blocklist contents or upstream repository checkout. Their own terms apply to those components; the MIT file does not relicense upstream code or data.

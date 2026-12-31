@@ -6,6 +6,8 @@ The published Golden ZIP and its internal manifests verify Golden's exact packag
 
 **This is HTTPS + receipt, not a fully pinned upstream supply chain.** Do not treat the release checksum, an observed receipt, or a reference installer hash as an independent security audit.
 
+Upstream availability can also change after release. On 31 December 2026 the required HaGeZi Multi Normal feed returned HTTP 404; defer fresh installation while it is unavailable. See the [dated upstream notice](../THIRD_PARTY_NOTICES.md#upstream-availability-note-31-december-2026).
+
 ## Audited reference sample (not an enforced pin)
 
 The review compared the official Pi-hole `basic-install.sh` published via:
@@ -21,7 +23,7 @@ In the reviewed sample, lines 480–525 select a Git tag during clone/pull, line
 
 The installer limits the direct installer script download to 2 MiB. On a disposable machine, inspect the root-only receipt at `/var/lib/golden-clean/pihole-receipt.json` (mode 0600). It records the installer SHA-256 before execution; after installation it attempts to record Core/Web Git commit/tree and tags, the script hash from Core, CLI/FTL SHA-256 and FTL tag. A field marked `UNKNOWN` or `completed=false` is missing evidence. These records support comparison and diagnosis; they do not prevent an upstream substitution or prove publisher identity.
 
-No live installation or complete independently pinned dependency chain has been accepted for this Public Preview. Review the [security model](SECURITY_MODEL.md), [acceptance record](ACCEPTANCE.md), and [installation guide](INSTALL.md). Do not use this Preview on a working production server.
+One fresh Oracle E2.1.Micro (AMD64) clean installation passed for Preview 3 per operator confirmation. This is not independent verification of the full upstream supply chain: the complete dependency chain is not pinned, and a live receipt and dependency chain have not been independently verified. Review the [security model](SECURITY_MODEL.md), [acceptance record](ACCEPTANCE.md), and [installation guide](INSTALL.md). Do not use this Preview on a working production server.
 
 ## Future pinning procedure
 
@@ -32,4 +34,4 @@ No live installation or complete independently pinned dependency chain has been 
 
 ## Tóm tắt tiếng Việt
 
-Golden kiểm SHA-256 của ZIP và manifest, nhưng cài mới vẫn tải Pi-hole bằng HTTPS chính thức và ghi receipt. Tag, commit và hash mẫu ở trên chỉ là bằng chứng rà soát lịch sử; không phải pin bắt buộc cho Core/Web/FTL hay toàn chuỗi tải. Receipt 0600 giúp đối chiếu sau cài, không bảo đảm ngăn upstream bị thay thế. Không tuyên bố đã nghiệm thu cài thật hay pin toàn chuỗi. Khi cần nâng pin, rà từng đường tải và kiểm digest trước thực thi trên VPS thử riêng; không dùng hash tự bịa, không thử trên máy production.
+Golden kiểm SHA-256 của ZIP và manifest, nhưng cài mới vẫn tải Pi-hole bằng HTTPS chính thức và ghi receipt. Tag, commit và hash mẫu ở trên chỉ là bằng chứng rà soát lịch sử; không phải pin bắt buộc cho Core/Web/FTL hay toàn chuỗi tải. Receipt 0600 giúp đối chiếu sau cài, không bảo đảm ngăn upstream bị thay thế. Preview 3 đã cài sạch đạt trên một Oracle E2.1.Micro (AMD64) theo xác nhận người vận hành; điều này không xác minh độc lập receipt hay toàn chuỗi phụ thuộc, và toàn chuỗi chưa được pin. Ngày 31/12/2026, feed HaGeZi Multi Normal bắt buộc trả về HTTP 404; hoãn cài mới trong lúc feed chưa truy cập được, không tự thay feed hoặc ép vượt STOP. Khi cần nâng pin, rà từng đường tải và kiểm digest trước thực thi trên VPS thử riêng; không dùng hash tự bịa, không thử trên máy production.

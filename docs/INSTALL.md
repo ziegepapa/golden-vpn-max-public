@@ -1,5 +1,7 @@
 > **PUBLIC PREVIEW 3:** Disposable clean test machine only. Not Final or production-ready. Verify the named release ZIP hash. Do not test by upgrading a running Golden VPS.
 
+> **Upstream availability (31 December 2026):** The required HaGeZi Multi Normal feed returned HTTP 404. Defer fresh installation while it is unavailable; Preview 3 can STOP at DNS/Gravity setup. Do not substitute a feed or bypass checks. See the [dated upstream notice](../THIRD_PARTY_NOTICES.md#upstream-availability-note-31-december-2026).
+
 ## International installer and firewall approval
 
 - Default interface, installer, Doctor and outgoing Telegram messages are English. For Vietnamese or German installation, explicitly select `sudo env GOLDEN_LANGUAGE=vi bash install.sh --trial` or `sudo env GOLDEN_LANGUAGE=de bash install.sh --trial`. Dashboard language is selected in Settings. For CLI use `sudo env GOLDEN_LANGUAGE=vi golden doctor` (or de). For Telegram use `sudo golden telegram language en` (or vi/de), a local display preference, not an authorization change.

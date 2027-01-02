@@ -16,6 +16,7 @@ import subprocess
 import tempfile
 import time
 from contextlib import closing, contextmanager
+from datetime import datetime, timezone
 from pathlib import Path
 
 CACHE = Path('/var/lib/golden-blocklists')
@@ -27,11 +28,18 @@ MAX_AGE = 8 * 86400
 SOURCES = {
     'stevenblack': ('Golden default', (
         'https://raw.githubusercontent.com/StevenBlack/hosts/master/hosts',
-        'https://sbc.io/hosts/hosts',)),
+        'https://cdn.jsdelivr.net/gh/StevenBlack/hosts@master/hosts',)),
     'hagezi': ('HaGeZi Multi Normal', (
         'https://hagezi-mirror.dnsbunker.org/adblock/multi.txt',
         'https://gitlab.com/hagezi/mirror/-/raw/main/dns-blocklists/adblock/multi.txt',)),
 }
+# The retired HTTPS URL is accepted only as historical LKG provenance.
+# It is never a download origin; changing the allowlist must not destroy valid cache.
+RETIRED_CACHE_SOURCES = {'stevenblack': ('https://sbc.io/hosts/hosts',)}
+STEVENBLACK_MONTHS = {month: i for i, month in enumerate((
+    'January', 'February', 'March', 'April', 'May', 'June', 'July',
+    'August', 'September', 'October', 'November', 'December'), 1)}
+MAX_VERSION_CLOCK_SKEW = 86400
 OLD_URLS = {
     'stevenblack': SOURCES['stevenblack'][1][0],
     'hagezi': 'https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/multi.txt',
@@ -41,6 +49,32 @@ GENERATION = re.compile(r'gen-[a-zA-Z0-9_]{8}\Z')
 
 class FeedError(Exception):
     pass
+
+def stevenblack_version(value):
+    # The upstream Date is UTC with an English month, independent of host locale.
+    # Preserve the original value in the cache manifest for backward compatibility.
+    match = re.fullmatch(r'([0-9]{1,2}) ([A-Za-z]+) ([0-9]{4}) ([0-9]{2}):([0-9]{2}):([0-9]{2}) \(UTC\)', value)
+    if not match or match[2] not in STEVENBLACK_MONTHS:
+        raise FeedError('invalid StevenBlack UTC version')
+    try:
+        return int(datetime(int(match[3]), STEVENBLACK_MONTHS[match[2]], int(match[1]),
+                            int(match[4]), int(match[5]), int(match[6]),
+                            tzinfo=timezone.utc).timestamp())
+    except (ValueError, OverflowError):
+        raise FeedError('invalid StevenBlack UTC version') from None
+
+
+def stevenblack_freshness(measured, previous, now):
+    version = stevenblack_version(measured['version'])
+    if version <= 0 or version > now + MAX_VERSION_CLOCK_SKEW:
+        raise FeedError('StevenBlack version outside accepted clock range')
+    if previous is not None:
+        old_version = stevenblack_version(previous['version'])
+        if version < old_version:
+            raise FeedError('StevenBlack version older than last-known-good')
+        if version == old_version and measured['sha256'] != previous['sha256']:
+            raise FeedError('StevenBlack same version has different digest; review required')
+
 
 def addresses(root=CACHE):
     return tuple(((root / 'current' / (key + '.txt')).as_uri(), label)
@@ -82,6 +116,7 @@ def validate(key, data, min_bytes=MIN_BYTES, min_domains=MIN_DOMAINS):
         if not ver or not count:
             raise FeedError('missing date/count')
         declared = int(count[1].replace(',', '')); version = ver[1]
+        stevenblack_version(version)  # Reject unparseable dates, including malformed CDN data.
         for line in lines:
             fields = line.split('#', 1)[0].split()
             if not fields:
@@ -204,7 +239,7 @@ def load_generation(root, name, validator):
     for key in SOURCES:
         value = safe_read(dest / (key + '.txt'))
         measured = validator(key, value)
-        if any(meta[key].get(k) != v for k, v in measured.items()) or meta[key].get('source') not in SOURCES[key][1]:
+        if any(meta[key].get(k) != v for k, v in measured.items()) or meta[key].get('source') not in (*SOURCES[key][1], *RETIRED_CACHE_SOURCES.get(key, ())):
             raise FeedError('cache digest or provenance mismatch')
         if type(meta[key].get('fetched')) is not int or meta[key]['fetched'] <= 0:
             raise FeedError('invalid cache timestamp')
@@ -326,6 +361,8 @@ def refresh(root=CACHE, *, fetch=download, validator=validate, prepare=lambda: N
                 try:
                     payload = fetch(url, root)
                     measured = validator(key, payload)
+                    if key == 'stevenblack':
+                        stevenblack_freshness(measured, meta.get(key), now)
                     # Catch a dramatically shortened list even if its own header
                     # was rewritten to agree with the truncated count.
                     if key in meta and measured['domains'] * 2 < meta[key]['domains']:
@@ -341,7 +378,7 @@ def refresh(root=CACHE, *, fetch=download, validator=validate, prepare=lambda: N
                 data[key],meta[key]=selected
                 fresh += 1
             else:
-                issues.append(label + ': all official sources failed; retaining last-known-good' if key in data else label + ': all official sources failed; no last-known-good')
+                issues.append(label + ': all configured sources failed or rejected; retaining last-known-good' if key in data else label + ': all configured sources failed or rejected; no last-known-good')
         if set(data) != set(SOURCES):
             alert(root, issues, last_gravity, now, errors, emit)
             raise FeedError('required blocklist missing; no Gravity update performed')

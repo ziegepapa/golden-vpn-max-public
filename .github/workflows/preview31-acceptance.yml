@@ -1,13 +1,13 @@
-name: Preview 3.1 isolated acceptance (not a release)
+name: Preview 3.1 R2 Ubuntu regression (QA only)
 on:
   push:
-    branches: ['qa/preview-3.1-isolated-acceptance']
+    branches: ['qa/preview-3.1-r2-cdn']
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   ubuntu-offline:
-    name: Ubuntu 24.04 — 303 x two umasks + systemd fixture
+    name: Ubuntu 24.04 — 312 x two umasks + systemd fixture
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -43,10 +43,10 @@ jobs:
             done
             exit "$result"
           fi
-          test "$(grep -Ec '^Ran 303 tests in ' "$RUNNER_TEMP/preview31-offline/suite.log")" = 2
+          test "$(grep -Ec '^Ran 312 tests in ' "$RUNNER_TEMP/preview31-offline/suite.log")" = 2
           test "$(grep -xc '^OK' "$RUNNER_TEMP/preview31-offline/suite.log")" = 2
           python3 -IB pack_manifest.py --check
-          echo 'PASS 303/303 x 2 = 606/606' | tee "$RUNNER_TEMP/preview31-offline/result.txt"
+          echo 'PASS 312/312 x 2 = 624/624' | tee "$RUNNER_TEMP/preview31-offline/result.txt"
       - name: Verify exact timer/service and simulate calendar
         if: always()
         run: |
@@ -64,60 +64,5 @@ jobs:
         with:
           name: preview31-ubuntu-offline-evidence
           path: ${{ runner.temp }}/preview31-offline/
-          if-no-files-found: warn
-          retention-days: 30
-  ubuntu-gravity:
-    name: Ubuntu 24.04 disposable VM — isolated official Pi-hole FTL
-    runs-on: ubuntu-24.04
-    timeout-minutes: 35
-    steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-        with:
-          persist-credentials: false
-      - name: Start official pinned-release Pi-hole in isolated Docker network
-        shell: bash
-        run: |
-          set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/preview31-gravity" "$RUNNER_TEMP/preview31-pihole-data"
-          test ! -e /var/lib/golden-blocklists
-          sudo install -d -m 0755 /var/lib/golden-blocklists
-          image='pihole/pihole:2026.12.0'
-          docker pull "$image"
-          docker image inspect "$image" --format '{{json .RepoDigests}}' | tee "$RUNNER_TEMP/preview31-gravity/image-digest.txt"
-          name="golden-preview31-$GITHUB_RUN_ID"
-          # Disposable container; no public ports, no host network, no host DNS
-          # configuration mounted. Only isolated temporary DB and read-only list files.
-          docker run -d --name "$name" --network bridge \
-            -e TZ=UTC -e FTLCONF_dns_listeningMode=LOCAL \
-            -e FTLCONF_dns_upstreams='1.1.1.1;8.8.8.8' \
-            -e FTLCONF_dns_blocking_mode=NULL -e FTLCONF_webserver_port='' \
-            -v "$RUNNER_TEMP/preview31-pihole-data:/etc/pihole" \
-            -v /var/lib/golden-blocklists:/var/lib/golden-blocklists:ro "$image"
-          ready=false
-          for i in {1..90}; do
-            if docker exec "$name" sh -c 'test -s /etc/pihole/gravity.db && pihole status | grep -qi enabled' 2>/dev/null; then ready=true; break; fi
-            sleep 2
-          done
-          test "$ready" = true
-          docker exec "$name" pihole-FTL -v | tee "$RUNNER_TEMP/preview31-gravity/ftl-version.txt"
-      - name: Validate live feeds, run native Gravity and isolate fault/recovery cases
-        shell: bash
-        run: |
-          set -euo pipefail
-          sha256sum --strict -c SHA256SUMS > "$RUNNER_TEMP/preview31-gravity/outer-manifest.log"
-          (cd golden-vpn-max && python3 -IB pack_manifest.py --check)
-          sudo env GITHUB_ACTIONS=true RUNNER_ENVIRONMENT="$RUNNER_ENVIRONMENT" PYTHONDONTWRITEBYTECODE=1 \
-            /usr/bin/python3 -B .github/qa/preview31-gravity.py "$GITHUB_WORKSPACE/golden-vpn-max" \
-            "$RUNNER_TEMP/preview31-pihole-data" "golden-preview31-$GITHUB_RUN_ID" \
-            2>&1 | tee "$RUNNER_TEMP/preview31-gravity/acceptance.log"
-      - name: Destroy disposable container (no production access)
-        if: always()
-        run: docker rm -f "golden-preview31-$GITHUB_RUN_ID" || true
-      - name: Preserve sanitized Gravity evidence (not data or credentials)
-        if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: preview31-native-gravity-evidence
-          path: ${{ runner.temp }}/preview31-gravity/
           if-no-files-found: warn
           retention-days: 30

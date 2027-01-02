@@ -10,8 +10,8 @@ def hagezi(n=3, tag='2026.1'):
     return ('[Adblock Plus]\n! Version: '+tag+'\n! Number of entries: '+str(n)+'\n' +
             ''.join('||d%d.example.invalid^\n'%i for i in range(n))).encode()
 
-def hosts(n=3):
-    return ('# Title: StevenBlack/hosts\n# Date: synthetic fixture\n# Number of unique domains: '+str(n)+'\n'+
+def hosts(n=3, tag='31 December 2026 15:01:11 (UTC)'):
+    return ('# Title: StevenBlack/hosts\n# Date: '+tag+'\n# Number of unique domains: '+str(n)+'\n'+
             ''.join('0.0.0.0 d%d.example.invalid\n'%i for i in range(n))).encode()
 
 def fixture_validate(key,data):
@@ -83,9 +83,86 @@ class BlocklistCache(unittest.TestCase):
         self.refresh(initial=True);before=self.current('hagezi')
         for url in b.SOURCES['hagezi'][1]:self.responses[url]=b'<html>error</html>\n'
         self.assertTrue(self.refresh());self.assertEqual(self.current('hagezi'),before)
-    def test_stevenblack_official_fallback_same_semantics(self):
+    def test_stevenblack_cdn_fallback_same_semantics(self):
         primary,secondary=b.SOURCES['stevenblack'][1];self.responses[primary]=b.FeedError('HTTP 404')
         self.assertTrue(self.refresh(initial=True));self.assertIn(secondary,self.calls)
+        self.assertEqual(secondary, 'https://cdn.jsdelivr.net/gh/StevenBlack/hosts@master/hosts')
+        self.assertEqual(b.read_json(self.root/'current'/'manifest.json')['stevenblack']['source'], secondary)
+    def test_stevenblack_version_calendar_order_and_invalid_dates(self):
+        dates=['31 December 2026 23:59:59 (UTC)', '1 January 2027 00:00:00 (UTC)',
+               '10 January 2027 00:00:00 (UTC)', '29 February 2028 12:00:00 (UTC)']
+        values=[b.stevenblack_version(x) for x in dates]
+        self.assertEqual(values, sorted(values))
+        self.assertEqual(values[1]-values[0],1)
+        for tag in ('synthetic fixture','29 February 2027 12:00:00 (UTC)',
+                    '31 December 2026 25:00:00 (UTC)', '31 December 2026 15:01:11 (CET)'):
+            with self.subTest(tag=tag), self.assertRaisesRegex(b.FeedError,'invalid StevenBlack UTC version'):
+                fixture_validate('stevenblack',hosts(tag=tag))
+    def test_stevenblack_stale_cdn_keeps_lkg_and_alerts_once(self):
+        self.refresh(initial=True)
+        primary,secondary=b.SOURCES['stevenblack'][1]
+        old=self.current('stevenblack')
+        old_meta=b.read_json(self.root/'current'/'manifest.json')['stevenblack']
+        self.responses[primary]=b.FeedError('HTTP 404')
+        self.responses[secondary]=hosts(4,'30 December 2026 15:01:11 (UTC)')
+        for _ in range(2):
+            self.assertTrue(self.refresh())
+            self.assertEqual(self.current('stevenblack'),old)
+            self.assertEqual(b.read_json(self.root/'current'/'manifest.json')['stevenblack'],old_meta)
+        self.assertEqual(len(self.alerts),1)
+        self.assertIn('version older than last-known-good',self.alerts[0])
+    def test_stevenblack_stale_primary_uses_newer_real_route_fixture(self):
+        self.refresh(initial=True)
+        primary,secondary=b.SOURCES['stevenblack'][1]
+        self.responses[primary]=hosts(4,'30 December 2026 15:01:11 (UTC)')
+        self.responses[secondary]=hosts(5,'1 January 2027 00:00:00 (UTC)')
+        self.assertTrue(self.refresh())
+        self.assertEqual(self.current('stevenblack'),self.responses[secondary])
+        self.assertEqual(b.read_json(self.root/'current'/'manifest.json')['stevenblack']['source'],secondary)
+        self.assertEqual(self.alerts,[])
+    def test_stevenblack_primary_preferred_even_when_cdn_newer(self):
+        primary,secondary=b.SOURCES['stevenblack'][1]
+        self.responses[secondary]=hosts(4,'1 January 2027 00:00:00 (UTC)')
+        self.refresh(initial=True)
+        self.assertEqual(self.current('stevenblack'),self.responses[primary])
+    def test_stevenblack_same_version_changed_digest_rejected(self):
+        self.refresh(initial=True);before=self.current('stevenblack')
+        for url in b.SOURCES['stevenblack'][1]:self.responses[url]=hosts(4)
+        self.assertTrue(self.refresh())
+        self.assertEqual(self.current('stevenblack'),before)
+        self.assertIn('same version has different digest',self.alerts[-1])
+    def test_stevenblack_same_version_same_bytes_cdn_accepted(self):
+        self.refresh(initial=True);before=self.current('stevenblack')
+        primary,secondary=b.SOURCES['stevenblack'][1]
+        self.responses[primary]=b.FeedError('HTTP 404')
+        self.assertTrue(self.refresh())
+        self.assertEqual(self.current('stevenblack'),before)
+        self.assertEqual(b.read_json(self.root/'current'/'manifest.json')['stevenblack']['source'],secondary)
+        self.assertEqual(self.alerts,[])
+    def test_stevenblack_future_version_stops_before_first_gravity(self):
+        for url in b.SOURCES['stevenblack'][1]:self.responses[url]=hosts(tag='1 January 2099 00:00:00 (UTC)')
+        with self.assertRaisesRegex(b.FeedError,'required blocklist missing'):
+            self.refresh(initial=True)
+        self.assertEqual(self.events,[])
+        self.assertIsNone(b.pointer(self.root))
+        self.assertIn('outside accepted clock range',self.alerts[0])
+    def test_stevenblack_stale_and_hagezi_outage_never_updates_gravity(self):
+        self.refresh(initial=True);before=b.pointer(self.root);self.events.clear()
+        for url in b.SOURCES['stevenblack'][1]:self.responses[url]=hosts(tag='30 December 2026 15:01:11 (UTC)')
+        for url in b.SOURCES['hagezi'][1]:self.responses[url]=b.FeedError('HTTP 404')
+        self.assertFalse(self.refresh())
+        self.assertEqual(self.events,[]);self.assertEqual(b.pointer(self.root),before)
+    def test_stevenblack_retired_https_cache_provenance_not_download_origin(self):
+        self.refresh(initial=True);before=self.current('stevenblack')
+        path=self.root/b.pointer(self.root)/'manifest.json';meta=b.read_json(path)
+        retired=b.RETIRED_CACHE_SOURCES['stevenblack'][0]
+        meta['stevenblack']['source']=retired;b.write_json(path,meta)
+        self.assertEqual(b.load_generation(self.root,b.pointer(self.root),fixture_validate)[0]['stevenblack'],before)
+        with self.assertRaisesRegex(b.FeedError,'unapproved origin'):
+            b.download(retired,self.root)
+        for url in b.SOURCES['stevenblack'][1]:self.responses[url]=b.FeedError('HTTP 404')
+        self.assertTrue(self.refresh());self.assertEqual(self.current('stevenblack'),before)
+        self.assertNotIn(retired,self.calls)
     def test_gravity_failure_restores_previous_generation(self):
         self.refresh(initial=True);before=b.pointer(self.root)
         self.responses[b.SOURCES['hagezi'][1][0]]=hagezi(4);self.gravity_ok=False

@@ -1,3 +1,5 @@
+> **QA branch only — proposed Preview 3.1 Candidate R2.** Not an approved release. The inner source is for regression testing only; the archived Preview 3/R1 material below is historical.
+
 > **Preview 3.1 development candidate — NOT RELEASED.** This tree contains the separate blocklist resilience candidate; Preview 3 claims below are historical evidence for the frozen December 29 release, not this candidate. See the [design and pending acceptance](docs/BLOCKLIST_RESILIENCE.md). Current candidate results and VPS procedure: [Candidate acceptance](CANDIDATE_ACCEPTANCE.md). Do not use this tree on production.
 
 <div align="center">

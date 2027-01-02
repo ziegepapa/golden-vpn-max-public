@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Golden VPN Max: fresh, dedicated lab VPS only."""
-import stat, argparse, hashlib, ipaddress, json, os, pathlib, pwd, re, shutil, socket, sqlite3, subprocess, sys, tempfile, time, urllib.request
+import stat, argparse, hashlib, ipaddress, json, os, pathlib, pwd, re, shutil, socket, sqlite3, subprocess, sys, tempfile, time, urllib.request, tarfile
 from contextlib import closing
 from pathlib import Path
 SAFE_PATH='/usr/sbin:/usr/bin:/sbin:/bin:/usr/local/sbin:/usr/local/bin'
@@ -15,6 +15,7 @@ HERE=Path(__file__).resolve().parent
 sys.dont_write_bytecode=True
 sys.pycache_prefix='/dev/null'
 sys.path.insert(0,str(HERE))
+import blocklists
 # Locale affects presentation only; never profile, state, rule or command values.
 def L(vi,en,de):
     return {'vi':vi,'de':de}.get(os.environ.get('GOLDEN_LANGUAGE'),en)
@@ -76,10 +77,7 @@ PROGRAM_TRANSITIONS={'R4.1':R41_PROGRAM_SHA256,'R4.3':R43_PROGRAM_SHA256,'R4.4':
 ALLOWED_CHECKPOINT_STATUSES={None,'pending-client','pending-client-validation','client-confirmed'}
 DNS_POLICY=((0,'apple-relay.apple.com'),(1,'doubleclick.net'))
 GRAVITY=Path('/etc/pihole/gravity.db')
-DEFAULT_ADLISTS=(
-    ('https://raw.githubusercontent.com/StevenBlack/hosts/master/hosts','Golden default'),
-    ('https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/multi.txt','HaGeZi Multi Normal'),
-)
+DEFAULT_ADLISTS=blocklists.addresses()
 STEPS=('packages','guard','unbound','pihole','wireguard','dns','golden','backup','telegram','export')
 class Stop(Exception): pass
 
@@ -245,8 +243,11 @@ def preflight(existing=False, ssh=True):
 
 def apt(*pkgs):
     env=dict(os.environ,DEBIAN_FRONTEND='noninteractive',NEEDRESTART_MODE='a')
-    run(['apt-get','-o','DPkg::Lock::Timeout=180','update'],timeout=600,env=env)
-    run(['apt-get','-o','DPkg::Lock::Timeout=180','install','-y','--no-install-recommends',*pkgs],timeout=1800,env=env)
+    opts=['apt-get','-o','DPkg::Lock::Timeout=180','-o','Acquire::Retries=3']
+    if run([*opts,'-o','APT::Update::Error-Mode=any','update'],timeout=600,env=env,ok=True) is None:
+        raise Stop(L('APT không cập nhật được metadata có chữ ký. Kiểm tra mirror Ubuntu chính thức; không ép dùng metadata cũ.', 'APT could not refresh signed metadata. Check official Ubuntu mirrors; do not force stale metadata.', 'APT konnte signierte Metadaten nicht aktualisieren. Offizielle Ubuntu-Spiegel prüfen; keine veralteten Metadaten erzwingen.'))
+    if run([*opts,'install','-y','--no-install-recommends',*pkgs],timeout=1800,env=env,ok=True) is None:
+        raise Stop(L('APT không tải/cài được gói đã xác thực; giữ checkpoint.', 'APT could not download/install authenticated packages; keep checkpoint.', 'APT konnte authentifizierte Pakete nicht laden/installieren; Checkpoint behalten.'))
 
 WG_DROPIN='[Unit]\nRequires=golden-clean-firewall.service\nAfter=golden-clean-firewall.service\n'
 # Pi-hole upstream unit has Before=nss-lookup.target while wg-quick has
@@ -510,14 +511,23 @@ def stage_unbound(s):
     bogus=run(['dig','@127.0.0.1','-p','5335','dnssec-failed.org','A','+dnssec','+time=4','+tries=1'])
     if 'status: SERVFAIL' not in bogus: raise Stop(L('Unbound chưa từ chối DNSSEC lỗi.', 'Unbound did not reject invalid DNSSEC.', 'Unbound hat ungültiges DNSSEC nicht abgelehnt.'))
 
-# Offline approval only. Release engineering replaces both values together.
+# The previously reviewed official Pi-hole v6.7 reference. This pins the
+# initial executable only (not its subsequent Core/Web/FTL/APT downloads).
+PIHOLE_INSTALLER_COMMIT='f961c0b318cbfdb2e3e628e2f60c35952a915968'
+PIHOLE_INSTALLER_SHA='755d4fe51cdfa29352df9e172f950acbe4da1d0a497ed9f3ba6e72c4c4bc29ba'
+PIHOLE_INSTALLER_SOURCES=(
+    'https://raw.githubusercontent.com/pi-hole/pi-hole/'+PIHOLE_INSTALLER_COMMIT+'/automated%20install/basic-install.sh',
+    'https://codeload.github.com/pi-hole/pi-hole/tar.gz/'+PIHOLE_INSTALLER_COMMIT,
+)
 def file_digest(path):
     with path.open('rb') as src:
         return hashlib.file_digest(src,'sha256').hexdigest()
 
-def pihole_receipt(script,complete=False):
+def pihole_receipt(script,complete=False,source=None):
     # Evidence, never an authorization to run an untrusted file.
-    report={'source':'https://install.pi-hole.net','sha256':file_digest(script),
+    if complete and source is None:
+        source=json.loads((STATE/'pihole-receipt.json').read_text()).get('source','UNKNOWN')
+    report={'source':source or 'UNKNOWN','installer_pin':PIHOLE_INSTALLER_COMMIT,'sha256':file_digest(script),
             'verified_chain':False,'completed':complete,'time':int(time.time())}
     if complete:
         for label,root in [('core','/etc/.pihole'),('web','/var/www/html/admin')]:
@@ -534,12 +544,34 @@ def pihole_receipt(script,complete=False):
     atomic(STATE/'pihole-receipt.json',json.dumps(report,sort_keys=True)+'\n')
 
 def fetch_pihole(installer):
-    with tempfile.TemporaryDirectory(dir=STATE) as folder:
-        tmp=Path(folder)/'basic-install.sh'
-        run(['curl','-q','--proto','=https','--proto-redir','=https','--tlsv1.2','-fLsS','--max-time','90','--max-filesize','2097152','-o',str(tmp),'https://install.pi-hole.net'],timeout=100)
-        if not tmp.is_file() or not 0<tmp.stat().st_size<=2*1024*1024:raise Stop(L('Kích thước bộ cài Pi-hole bất thường.', 'Unexpected Pi-hole installer size.', 'Unerwartete Größe des Pi-hole-Installers.'))
-        atomic_bytes(installer,tmp.read_bytes())
-    pihole_receipt(installer)
+    # Download only the reviewed bytes. Both official GitHub routes share a
+    # publisher/account failure domain. Cache use requires the same exact pin.
+    for i,url in enumerate(PIHOLE_INSTALLER_SOURCES):
+        with tempfile.TemporaryDirectory(dir=STATE) as folder:
+            tmp=Path(folder)/'download'
+            result=run(['curl','-q','--proto','=https','--proto-redir','=https','--tlsv1.2','-fLsS','--max-time','90','--max-filesize','2097152','-o',str(tmp),url],timeout=100,ok=True)
+            if result is None or not tmp.is_file() or not 0<tmp.stat().st_size<=2*1024*1024:
+                continue
+            try:
+                if i==0: data=tmp.read_bytes()
+                else:
+                    with tarfile.open(tmp,'r:gz') as archive:
+                        member=archive.getmember('pi-hole-'+PIHOLE_INSTALLER_COMMIT+'/automated install/basic-install.sh')
+                        if not member.isfile() or not 0<member.size<=2*1024*1024: continue
+                        with archive.extractfile(member) as f: data=f.read(2*1024*1024+1)
+            except (OSError,KeyError,tarfile.TarError):
+                continue
+            if hashlib.sha256(data).hexdigest()!=PIHOLE_INSTALLER_SHA: continue
+            atomic_bytes(installer,data)
+            pihole_receipt(installer,source=url)
+            return
+    try:
+        cached=blocklists.safe_read(installer,2*1024*1024)
+    except (OSError,blocklists.FeedError): cached=b''
+    if cached and hashlib.sha256(cached).hexdigest()==PIHOLE_INSTALLER_SHA:
+        pihole_receipt(installer,source='verified cache')
+        return
+    raise Stop(L('Không tải được bộ cài Pi-hole đúng SHA từ cả hai nguồn; cache không hợp lệ.', 'Both official Pi-hole installer routes failed or did not match the pinned SHA; no verified cache.', 'Beide offiziellen Pi-hole-Installer-Quellen fehlgeschlagen oder SHA stimmt nicht; kein verifizierter Cache.'))
 
 def stage_pihole(s):
     prepare_host_dns()
@@ -661,7 +693,15 @@ def seed_default_adlists(path=GRAVITY):
                 db.execute('BEGIN IMMEDIATE')
                 if db.execute('SELECT enabled FROM "group" WHERE id=0').fetchone()!=(1,):
                     raise Stop(L('Nhóm Gravity mặc định chưa bật.', 'Default Gravity group is disabled.', 'Standard-Gravity-Gruppe ist deaktiviert.'))
-                for address,label in DEFAULT_ADLISTS:
+                for (key,_),(address,label) in zip(blocklists.SOURCES.items(),DEFAULT_ADLISTS):
+                    # Pi-hole may have seeded its stock StevenBlack URL. Within
+                    # the dedicated clean stage, retain its row/group/comment,
+                    # replacing only the exact old URL with the stable local file.
+                    old=blocklists.OLD_URLS[key]
+                    if db.execute('SELECT id FROM adlist WHERE address=? AND type=0',(old,)).fetchone():
+                        if db.execute('SELECT id FROM adlist WHERE address=? AND type=0',(address,)).fetchone():
+                            raise Stop('Duplicate legacy/local Gravity list; review on the disposable test host.')
+                        db.execute('UPDATE adlist SET address=? WHERE address=? AND type=0',(address,old))
                     db.execute('INSERT INTO adlist(address,enabled,comment,type) VALUES(?,1,?,0) ON CONFLICT(address,type) DO NOTHING',(address,label))
                     row=db.execute('SELECT id,enabled FROM adlist WHERE address=? AND type=0',(address,)).fetchone()
                     if not row or row[1]!=1 or not db.execute('SELECT 1 FROM adlist_by_group WHERE adlist_id=? AND group_id=0',(row[0],)).fetchone():
@@ -669,7 +709,7 @@ def seed_default_adlists(path=GRAVITY):
     except sqlite3.Error:
         raise Stop(L('Chưa đăng ký được danh sách Gravity. Giữ nguyên tiến độ và bấm 1 để thử lại.', 'Could not register the Gravity list. Keep the checkpoint and press 1 to retry.', 'Gravity-Liste konnte nicht registriert werden. Checkpoint behalten und 1 drücken.')) from None
 
-def verify_default_adlists(path=GRAVITY):
+def verify_default_adlists(path=GRAVITY,minimum=blocklists.MIN_DOMAINS):
     path=Path(path)
     if path.is_symlink() or not path.is_file(): return False
     try:
@@ -679,7 +719,7 @@ def verify_default_adlists(path=GRAVITY):
                     JOIN adlist_by_group AS ag ON ag.adlist_id=a.id
                     JOIN "group" AS g ON g.id=ag.group_id
                     WHERE a.address=? AND a.type=0 AND a.enabled=1 AND g.id=0 AND g.enabled=1
-                      AND a.status IN (1,2,3) AND EXISTS (SELECT 1 FROM gravity WHERE adlist_id=a.id)''',(address,)).fetchone()
+                      AND a.status IN (1,2) AND (SELECT COUNT(*) FROM gravity WHERE adlist_id=a.id)>=?''',(address,minimum)).fetchone()
                 if not active: return False
     except sqlite3.Error: return False
     return True
@@ -688,13 +728,39 @@ def stage_dns(s):
     for k,v in [('dns.upstreams','["127.0.0.1#5335"]'),('dns.interface','wg0'),('dns.listeningMode','BIND'),('dns.queryLogging','false'),('misc.privacylevel','2'),('database.maxDBdays','7'),('dns.hostRecord','golden-vpn.home.arpa,10.66.66.1'),('dns.blocking.mode','NULL'),('webserver.port','')]: run(['pihole-FTL','--config',k,v])
     unit('pihole-FTL.service.d/golden-clean.conf',PIHOLE_DROPIN)
     svc('daemon-reload'); svc('enable','pihole-FTL'); svc('restart','pihole-FTL')
-    seed_default_adlists()
-    run(['pihole','-g'],timeout=900)
+    try:
+        blocklists.refresh(initial=True, prepare=seed_default_adlists,
+            gravity=lambda: run(['pihole','-g'],timeout=900,ok=True) is not None,
+            verify=verify_default_adlists)
+    except (blocklists.FeedError,OSError) as exc:
+        raise Stop(L('Lỗi nguồn blocklist; giữ checkpoint: ', 'Blocklist/Gravity source failure; keep checkpoint: ', 'Blocklisten-/Gravity-Quellenfehler; Checkpoint behalten: ')+(str(exc) if isinstance(exc,blocklists.FeedError) else 'cache I/O failure')) from None
     apply_dns_policy()
-    if not verify_default_adlists():
-        raise Stop(L('Gravity chưa có dữ liệu cho cả StevenBlack và HaGeZi Multi Normal. Kiểm tra mạng ra ngoài rồi bấm 1 để thử lại.', 'Gravity has no data for both StevenBlack and HaGeZi Multi Normal. Check outbound connectivity and press 1 to retry.', 'Gravity hat nicht für beide Listen StevenBlack und HaGeZi Multi Normal Daten. Ausgehende Verbindung prüfen und 1 drücken.'))
     if not dns_answer(SERVER,'example.com'): raise Stop(L('Pi-hole chưa phân giải được DNS qua VPN. Bấm 1 để thử lại.', 'Pi-hole did not resolve DNS through the VPN. Press 1 to retry.', 'Pi-hole konnte DNS nicht über VPN auflösen. Zum Wiederholen 1 drücken.'))
+    install_blocklist_timer()
     s['dns_policy_v12']=True
+
+def install_blocklist_timer():
+    install_service('golden-blocklists.service', '''[Unit]
+Description=Golden validated blocklist refresh
+After=network-online.target pihole-FTL.service
+Wants=network-online.target
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -I /opt/golden-clean/blocklists.py --refresh
+UMask=0077
+NoNewPrivileges=yes
+TimeoutStartSec=1800
+''',False)
+    install_service('golden-blocklists.timer', '''[Unit]
+Description=Daily Golden validated blocklist refresh
+[Timer]
+OnCalendar=daily
+RandomizedDelaySec=30m
+Persistent=true
+Unit=golden-blocklists.service
+[Install]
+WantedBy=timers.target
+''')
 
 def stage_golden(s):
     # The fresh migration installs the R4 application before starting its Agent.
@@ -853,6 +919,7 @@ def _program_files():
             if f.is_file():
                 rel=f.relative_to(HERE).as_posix(); files[rel]=(f,APP/rel,mode)
     additional=('transition_pins.json','deployed_upgrade.py') if (HERE/'transition_pins.json').is_file() else ()
+    if (HERE/'blocklists.py').is_file(): additional+=('blocklists.py',)
     for name in ('installer.py','services.py','firewall.sh','final_ops.py',*additional):
         f=HERE/name
         if f.is_symlink() or not f.is_file(): raise Stop(L('Gói cài thiếu tệp chương trình chuẩn.', 'Expected program file missing from installation bundle.', 'Erwartete Programmdatei fehlt im Installationspaket.'))

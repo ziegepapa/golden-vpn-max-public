@@ -1,6 +1,8 @@
-> **PUBLIC PREVIEW 3:** Disposable clean test machine only. Not Final or production-ready. Verify the named release ZIP hash. Do not test by upgrading a running Golden VPS.
+# Preview 3.1 R2 · Fresh disposable test VPS only
 
-> **Upstream availability (31 December 2026):** The required HaGeZi Multi Normal feed returned HTTP 404. Defer fresh installation while it is unavailable; Preview 3 can STOP at DNS/Gravity setup. Do not substitute a feed or bypass checks. See the [dated upstream notice](THIRD_PARTY_NOTICES.md#upstream-availability-note-31-december-2026).
+[ZIP](https://github.com/ziegepapa/golden-vpn-max-public/releases/download/v1.5.1-public-preview.3.1-r2/Golden_VPN_Max_v1.5.1_Public_Edition_Preview_3_1_CANDIDATE_R2_NOT_RELEASED.zip) · [SHA-256](https://github.com/ziegepapa/golden-vpn-max-public/releases/download/v1.5.1-public-preview.3.1-r2/Golden_VPN_Max_v1.5.1_Public_Edition_Preview_3_1_CANDIDATE_R2_NOT_RELEASED.zip.sha256) · [Release](https://github.com/ziegepapa/golden-vpn-max-public/releases/tag/v1.5.1-public-preview.3.1-r2)
+
+`5fd6ff4e23ee586072ed7687fd31ef6f3c70200d2ef11fedb4024a2dbde4dd69`
 
 ## International installer and firewall approval
 
@@ -49,13 +51,13 @@ These are configuration examples, not evidence that these providers have passed 
 
 Golden manages and checks its own host iptables/ip6tables rules. It cannot inspect external cloud security lists, NSGs, firewall groups, routers, NAT or other packet filters outside its checked host tables. Active UFW, unsupported host rules, existing services or any unfamiliar firewall snapshot can cause a safety STOP or CHECK. Use a fresh compatible machine and review its host policy without disabling protections; do not flush rules, turn off UFW on an existing server, or automatically approve unrelated rules. Preserve provider-supplied link-local rules. If the machine cannot meet the exact-check, stop rather than bypass it. Read [SECURITY_MODEL.md](SECURITY_MODEL.md) and [SUPPLY_CHAIN.md](SUPPLY_CHAIN.md).
 
-Transfer both named release files to your home directory (e.g. with Termius SFTP). Use the pinned SHA-256 published in the [Preview 3 release](https://github.com/ziegepapa/golden-vpn-max-public/releases/tag/v1.5.1-public-preview.3) via a trusted channel, in addition to the sidecar. A checksum alone is not publisher authentication. No signature is provided.
+Transfer both named release files to your home directory (e.g. with Termius SFTP). Use the pinned SHA-256 published in the [Preview 3.1 R2 release](https://github.com/ziegepapa/golden-vpn-max-public/releases/tag/v1.5.1-public-preview.3.1-r2) via a trusted channel, in addition to the sidecar. A checksum alone is not publisher authentication. No signature is provided.
 
 ## 2. Verify and extract (normal user)
 ~~~bash
 cd "$HOME"
-z=Golden_VPN_Max_v1.5.1_Public_Edition_Preview_3.zip
-read -r -p 'SHA-256 published separately in the Preview 3 release: ' expected
+z=Golden_VPN_Max_v1.5.1_Public_Edition_Preview_3_1_CANDIDATE_R2_NOT_RELEASED.zip
+read -r -p 'SHA-256 published separately in the Preview 3.1 R2 release: ' expected
 [[ $expected =~ ^[0-9a-f]{64}$ ]] &&
   printf '%s  %s\n' "$expected" "$z" | sha256sum --strict -c - &&
   sha256sum --strict -c "$z.sha256"
@@ -66,14 +68,14 @@ Only continue on OK.
   set -euo pipefail
   umask 077
   cd "$HOME"
-  z=Golden_VPN_Max_v1.5.1_Public_Edition_Preview_3.zip
-  read -r -p 'SHA-256 published separately in the Preview 3 release: ' expected
+  z=Golden_VPN_Max_v1.5.1_Public_Edition_Preview_3_1_CANDIDATE_R2_NOT_RELEASED.zip
+  read -r -p 'SHA-256 published separately in the Preview 3.1 R2 release: ' expected
   [[ $expected =~ ^[0-9a-f]{64}$ ]]
   printf '%s  %s\n' "$expected" "$z" | sha256sum --strict -c -
   sha256sum --strict -c "$z.sha256"
   d=$(mktemp -d "$HOME/golden-public.XXXXXX")
   unzip -q "$z" -d "$d"
-  cd "$d/Golden_VPN_Max_v1.5.1_Public_Edition_Preview_3"
+  cd "$d/Golden_VPN_Max_v1.5.1_Public_Edition_Preview_3_1_CANDIDATE_R2_NOT_RELEASED"
   sha256sum --strict --quiet -c SHA256SUMS
   cd golden-vpn-max
   python3 -IB pack_manifest.py --check

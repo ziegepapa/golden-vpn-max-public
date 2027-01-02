@@ -1,10 +1,12 @@
 # Contributing
 
+> **[Preview 3.1 R2 — Tester Only](R2_ACCEPTANCE.md)** · Preview 3 instructions and counts below are historical. Use the R2 download and verification steps above.
+
 Thank you for trying Golden. Share volunteer test feedback in the [Preview 3 Discussion](https://github.com/ziegepapa/golden-vpn-max-public/discussions/2). Report reproducible public-preview problems with the release checksum, Ubuntu version, test steps and sanitized output. Do not attach real configurations, backups, logs, QR codes or tokens. See [SECURITY.md](SECURITY.md) for security reports.
 
 ## Browse and contribute
 
-The [source snapshot](golden-vpn-max/) matches the tested International Clean Install Lab and the named Preview 3 release source directory (114/114 files), including its [source manifest](golden-vpn-max/SHA256SUMS). The previous privacy-reviewed Preview 2 snapshot matched its release source directory (108/108 files; the scanner and source manifest differed from the first Preview ZIP). Read the current [installation guide](INSTALL.md) before testing. Fork the Public repository and propose scoped changes via pull requests; describe the change, impact, and relevant test evidence. Do not edit existing published releases or claim modified source is the tested release. For baseline reproduction use the named Preview 3 ZIP and sidecar and [offline verification instructions](ACCEPTANCE.md#reproduce-the-offline-suite).
+The [source snapshot](golden-vpn-max/) contains 116 R2 files including its manifest.
 
 Keep behavior and the three themes consistent; tests must cover clean install fixtures, firewall ordering, broker/export authorization and backup/rollback failure paths. Run the existing test suite in a disposable Ubuntu 24.04 environment, never against a live server. The source manifest describes the Preview 3 source snapshot; for intended source edits, review the diff and regenerate a manifest only for a separately identified build. Review the [live acceptance results and remaining unverified checks](ACCEPTANCE.md#live-clean-install--oracle-cloud-e21micro). Preview 3 remains a public pre-release, not Final or production-ready.
 

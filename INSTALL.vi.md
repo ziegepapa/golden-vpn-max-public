@@ -1,6 +1,8 @@
-> **PUBLIC PREVIEW 3:** Máy thử Ubuntu sạch, không nâng cấp máy đang chạy. Chưa phải Final hoặc bản production-ready.
+# Preview 3.1 R2 · Chỉ dùng VPS thử nghiệm mới
 
-> **Tình trạng nguồn tải (31/12/2026):** Feed HaGeZi Multi Normal bắt buộc trả về HTTP 404. Hoãn cài mới trong lúc feed chưa truy cập được; Preview 3 có thể STOP ở bước DNS/Gravity. Không thay feed hoặc ép vượt kiểm tra. Xem [ghi chú nguồn tải](THIRD_PARTY_NOTICES.md#upstream-availability-note-31-december-2026).
+[ZIP](https://github.com/ziegepapa/golden-vpn-max-public/releases/download/v1.5.1-public-preview.3.1-r2/Golden_VPN_Max_v1.5.1_Public_Edition_Preview_3_1_CANDIDATE_R2_NOT_RELEASED.zip) · [SHA-256](https://github.com/ziegepapa/golden-vpn-max-public/releases/download/v1.5.1-public-preview.3.1-r2/Golden_VPN_Max_v1.5.1_Public_Edition_Preview_3_1_CANDIDATE_R2_NOT_RELEASED.zip.sha256) · [Release](https://github.com/ziegepapa/golden-vpn-max-public/releases/tag/v1.5.1-public-preview.3.1-r2)
+
+`5fd6ff4e23ee586072ed7687fd31ef6f3c70200d2ef11fedb4024a2dbde4dd69`
 
 Installer mặc định tiếng Anh. Chọn tiếng Việt bằng `sudo env GOLDEN_LANGUAGE=vi bash install.sh --trial` hoặc tiếng Đức bằng `sudo env GOLDEN_LANGUAGE=de bash install.sh --trial`. CLI: `sudo env GOLDEN_LANGUAGE=vi golden doctor`. Telegram: `sudo golden telegram language vi`. Dashboard đổi ở Settings.
 
@@ -48,7 +50,7 @@ Dùng VPS thử sạch, chưa cài Golden VPN, DNS hay VPN khác.
 Golden quản lý và kiểm tra rule iptables/ip6tables trên host; không đọc được firewall cloud, NSG, Firewall Group, router, NAT hoặc bộ lọc ngoài phạm vi bảng host đã kiểm tra. UFW đang bật, rule host không hỗ trợ, dịch vụ đã tồn tại hoặc snapshot lạ có thể dẫn tới STOP/CHECK. Dùng máy thử sạch phù hợp, rà soát policy host mà không tắt bảo vệ, không flush rule, không tắt UFW trên máy đang chạy và không tự duyệt rule ngoài Golden. Giữ rule link-local của nhà cung cấp. Nếu exact-check không đạt thì dừng, không ép vượt kiểm tra. Đọc [giới hạn bảo mật](SECURITY_MODEL.md) và [chuỗi tải Pi-hole](SUPPLY_CHAIN.md).
 
 ## 2. Cài đặt và nghiệm thu
-1. SFTP hai file Preview 3 .zip và .zip.sha256 vào HOME. Làm đúng mục 2 của [hướng dẫn cài](INSTALL.md). Kiểm SHA ngoài với mã SHA-256 công bố trên release Preview 3 riêng, checksum nội bộ và manifest. STOP nếu bất kỳ bước nào lỗi.
+1. SFTP hai file Preview 3.1 R2 .zip và .zip.sha256 vào HOME. Làm đúng mục 2 của [hướng dẫn cài](INSTALL.md). Kiểm SHA ngoài với mã SHA-256 công bố trên release Preview 3 riêng, checksum nội bộ và manifest. STOP nếu bất kỳ bước nào lỗi.
 2. Vào thư mục VERIFIED DIRECTORY đã in, chạy **sudo bash install.sh --trial**. Chọn 3 để kiểm tra, chưa cài; chỉ khi VPS thử sạch đạt thì chạy lại và chọn 1. Xác nhận đúng hostname, endpoint VPS của bạn. Không ép vượt guard hoặc flush firewall.
 3. SFTP hai profile HOME+/Full Tunnel mới trong ~/Golden-VPN-iPhone/, nhập WireGuard. Không gửi .conf/QR cho người khác. Bật VPN rồi truy cập dashboard tại http://10.66.66.1:8888. HOME+ chia tuyến, Full Tunnel đưa IPv4 qua VPN và chặn IPv6 (không cung cấp Internet IPv6).
 4. Nếu muốn Telegram/Healthchecks, tạo bằng tài khoản của chính mình. Định kỳ xuất .gvb, lưu bên ngoài VPS cùng SHA256; passphrase lưu riêng. Test file-only không phải DR toàn hệ thống.

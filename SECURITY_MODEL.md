@@ -1,3 +1,5 @@
+> **Preview 3.1 R2 · Tester Only** · [Acceptance](ACCEPTANCE.md) · [Installation](INSTALL.md)
+
 # Security model
 
 ## Boundaries

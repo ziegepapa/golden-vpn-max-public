@@ -1,5 +1,7 @@
 # Third-party notices and distribution scope
 
+> **[Preview 3.1 R2 — Tester Only](R2_ACCEPTANCE.md)** · Preview 3 instructions and counts below are historical. Use the R2 download and verification steps above.
+
 Golden VPN Max's own original code, documentation and UI assets are offered under MIT, with the project owner's approval. Upstream names identify interoperability only, not endorsement.
 
 This source distribution invokes or downloads the following separate projects at installation or runtime. It does not contain their binaries, upstream installer, OS image, third-party blocklist contents or upstream repository checkout. Their own terms apply to those components; the MIT file does not relicense upstream code or data.

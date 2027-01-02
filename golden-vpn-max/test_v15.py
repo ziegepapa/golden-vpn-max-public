@@ -79,15 +79,34 @@ class Operations(unittest.TestCase):
   self.assertIn(b'/var/lib/golden-ops-private',next(l for l in migration.BROKER_NEW.splitlines() if l.startswith(b'ReadWritePaths=')))
  def test_https_receipt(self):
   import json,hashlib
+  sample=b'test fixture'
   def mock_run(args,**kw):
-   self.assertEqual(args[-1],'https://install.pi-hole.net')
+   self.assertEqual(args[-1],installer.PIHOLE_INSTALLER_SOURCES[0])
    self.assertEqual(args[args.index('--proto-redir')+1],'=https')
-   (self.p/args[-2]).write_bytes(b'test fixture')
-  with patch.object(installer,'STATE',self.p),patch.object(installer,'run',mock_run):
+   (self.p/args[-2]).write_bytes(sample)
+   return ''
+  with patch.object(installer,'STATE',self.p),patch.object(installer,'run',mock_run),patch.object(installer,'PIHOLE_INSTALLER_SHA',hashlib.sha256(sample).hexdigest()):
    installer.fetch_pihole(self.p/'test.sh')
    receipt=json.loads((self.p/'pihole-receipt.json').read_text())
    self.assertFalse(receipt['verified_chain'])
-   self.assertEqual(receipt['sha256'],hashlib.sha256(b'test fixture').hexdigest())
+   self.assertEqual(receipt['sha256'],hashlib.sha256(sample).hexdigest())
+ def test_pihole_pin_fallback_and_cache(self):
+  import hashlib,io,tarfile
+  sample=b'fixture pinned bytes'
+  def mock_run(args,**kw):
+   if args[-1]==installer.PIHOLE_INSTALLER_SOURCES[0]:return None
+   with tarfile.open(args[-2],'w:gz') as archive:
+    info=tarfile.TarInfo('pi-hole-'+installer.PIHOLE_INSTALLER_COMMIT+'/automated install/basic-install.sh');info.size=len(sample)
+    archive.addfile(info,io.BytesIO(sample))
+   return ''
+  dest=self.p/'test.sh'
+  with patch.object(installer,'STATE',self.p),patch.object(installer,'PIHOLE_INSTALLER_SHA',hashlib.sha256(sample).hexdigest()):
+   with patch.object(installer,'run',mock_run):installer.fetch_pihole(dest)
+   self.assertEqual(dest.read_bytes(),sample)
+   with patch.object(installer,'run',return_value=None):installer.fetch_pihole(dest)
+   dest.write_bytes(b'wrong')
+   with patch.object(installer,'run',return_value=None),self.assertRaises(installer.Stop):installer.fetch_pihole(dest)
+   self.assertEqual(dest.read_bytes(),b'wrong')
 
 class Sampling(unittest.TestCase):
  def test_cpu_steal(self):

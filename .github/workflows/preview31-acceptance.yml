@@ -1,47 +1,39 @@
-name: Publish verified Preview 3.1 R2 only
+name: Check public R2 README layout
 on:
   push:
     branches: ['release/preview31-r2-verified']
 permissions:
-  contents: write
-  discussions: write
+  contents: read
 jobs:
-  publish:
+  preview:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Capture the public README at two widths
+        run: |
+          npm install --ignore-scripts playwright-core@1.51.1
+          node <<'JS'
+          const {chromium}=require('playwright-core');
+          (async()=>{
+            const browser=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
+            for(const [name,width,height] of [['desktop',1440,1000],['mobile',390,844]]){
+              const p=await browser.newPage({viewport:{width,height},deviceScaleFactor:1});
+              await p.goto('https://github.com/ziegepapa/golden-vpn-max-public#readme',{waitUntil:'domcontentloaded'});
+              const a=p.locator('article.markdown-body').first();
+              await a.waitFor({timeout:30000});
+              await a.scrollIntoViewIfNeeded();
+              await a.locator('img').first().scrollIntoViewIfNeeded();
+              await p.waitForFunction(()=>document.querySelector('article.markdown-body img')?.naturalWidth>0);
+              const check=await a.evaluate(el=>({width:el.clientWidth,scroll:el.scrollWidth,images:[...el.querySelectorAll('img')].map(i=>i.naturalWidth),links:[...el.querySelectorAll('a[href]')].filter(a=>a.textContent.trim()).map(a=>a.href)}));
+              console.log(name,JSON.stringify(check));
+              await a.screenshot({path:'README-'+name+'.png'});
+              if(check.scroll>check.width+1||check.images.some(w=>!w)||!check.links.some(h=>h.includes('preview.3.1-r2/Golden'))||check.links.some(h=>h.includes('3.1-candidate')))throw Error('README verification failed');
+            }
+            await browser.close();
+          })().catch(e=>{console.error(e);process.exit(1)});
+          JS
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
         with:
-          persist-credentials: false
-      - name: Require exact accepted bytes before publishing
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          sha256sum --strict -c SHA256SUMS >/dev/null
-          z=Golden_VPN_Max_v1.5.1_Public_Edition_Preview_3_1_CANDIDATE_R2_NOT_RELEASED.zip
-          python3 - "$z" <<'PY'
-          import zipfile,pathlib,sys
-          p=pathlib.Path(sys.argv[1])
-          names=[l.split('  ',1)[1] for l in pathlib.Path('SHA256SUMS').read_text().splitlines()]+['SHA256SUMS']
-          with zipfile.ZipFile(p,'w') as z:
-              for f in sorted(map(pathlib.Path,names)):
-                  i=zipfile.ZipInfo(p.stem+'/'+str(f),(2027,1,2,0,0,0))
-                  i.create_system=3
-                  i.external_attr=2175008768
-                  z.writestr(i,f.read_bytes(),compress_type=8,compresslevel=9)
-          PY
-          sha256sum "$z" | tee "$z.sha256"
-          echo "5fd6ff4e23ee586072ed7687fd31ef6f3c70200d2ef11fedb4024a2dbde4dd69  $z" | sha256sum -c -
-          gh release create 'v1.5.1-public-preview.3.1-r2' "$z" "$z.sha256" --target 'e63522b8813f0b48b435665b4c3cb586ac0b9191' --prerelease --latest=false --title 'Golden VPN Max v1.5.1 — Public Preview 3.1 R2 (Tester Only)' --notes-file .github/notes.md
-          mkdir check
-          gh release download 'v1.5.1-public-preview.3.1-r2' -D check -p "$z" -p "$z.sha256"
-          cmp "$z" "check/$z"
-          cmp "$z.sha256" "check/$z.sha256"
-          (cd check && sha256sum -c "$z.sha256")
-          echo 'Verified both published assets'
-      - name: Add dated test evidence to Discussion 2
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          id=$(gh api graphql -f query='query { repository(owner:"ziegepapa",name:"golden-vpn-max-public"){discussion(number:2){id}}}' --jq '.data.repository.discussion.id')
-          gh api graphql -f query='mutation($id:ID!,$body:String!){addDiscussionComment(input:{discussionId:$id,body:$body}){comment{url}}}' -f id="$id" -f body="$(cat .github/notes.md)" --jq '.data.addDiscussionComment.comment.url'
+          name: README-desktop-mobile
+          path: README-*.png
+          retention-days: 30

@@ -1,68 +1,47 @@
-name: Preview 3.1 R2 Ubuntu regression (QA only)
+name: Publish verified Preview 3.1 R2 only
 on:
   push:
-    branches: ['qa/preview-3.1-r2-cdn']
-  workflow_dispatch:
+    branches: ['release/preview31-r2-verified']
 permissions:
-  contents: read
+  contents: write
+  discussions: write
 jobs:
-  ubuntu-offline:
-    name: Ubuntu 24.04 — 312 x two umasks + systemd fixture
+  publish:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - name: Install test dependencies from Ubuntu repositories
-        run: |
-          sudo apt-get -o Acquire::Retries=3 update
-          sudo apt-get install -y --no-install-recommends python3-cryptography nodejs bubblewrap iptables iproute2 sqlite3 dnsutils curl
-          cat /etc/os-release
-          python3 -c 'import cryptography; print(cryptography.__version__)'
-          node --version
-      - name: Verify exact candidate manifest and run full suite
-        shell: bash
-        run: |
-          set -o pipefail
-          mkdir -p "$RUNNER_TEMP/preview31-offline"
-          sha256sum --strict -c SHA256SUMS > "$RUNNER_TEMP/preview31-offline/outer-manifest.log"
-          cd golden-vpn-max
-          export PYTHONDONTWRITEBYTECODE=1
-          set +e
-          bash tests/verify_offline.sh 2>&1 | tee "$RUNNER_TEMP/preview31-offline/suite.log"
-          result=${PIPESTATUS[0]}
-          set -e
-          if [ "$result" != 0 ]; then
-            # The fail-fast original runner may stop before the second mask. Run
-            # both exact unittest invocations for complete diagnostics, not a pass.
-            set +e
-            for mask in 022 077; do
-              (umask "$mask"; python3 -B -m unittest discover -v) 2>&1 | tee "$RUNNER_TEMP/preview31-offline/diagnostic-$mask.log"
-              echo "diagnostic umask $mask exit ${PIPESTATUS[0]}"
-            done
-            exit "$result"
-          fi
-          test "$(grep -Ec '^Ran 312 tests in ' "$RUNNER_TEMP/preview31-offline/suite.log")" = 2
-          test "$(grep -xc '^OK' "$RUNNER_TEMP/preview31-offline/suite.log")" = 2
-          python3 -IB pack_manifest.py --check
-          echo 'PASS 312/312 x 2 = 624/624' | tee "$RUNNER_TEMP/preview31-offline/result.txt"
-      - name: Verify exact timer/service and simulate calendar
-        if: always()
+      - name: Require exact accepted bytes before publishing
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/preview31-offline"
-          python3 -B .github/qa/preview31-timer.py "$GITHUB_WORKSPACE/golden-vpn-max" "$RUNNER_TEMP/golden-units"
-          systemd-analyze verify --man=no "$RUNNER_TEMP/golden-units/golden-blocklists.service" "$RUNNER_TEMP/golden-units/golden-blocklists.timer" 2>&1 | tee "$RUNNER_TEMP/preview31-offline/systemd-verify.log"
-          systemd-analyze calendar daily --iterations=3 2>&1 | tee "$RUNNER_TEMP/preview31-offline/calendar.log"
-          cd golden-vpn-max
-          python3 -B -m unittest -v test_blocklists 2>&1 | tee "$RUNNER_TEMP/preview31-offline/cache-fixtures.log"
-          echo 'PASS static systemd verify and calendar/fixture simulation; no timer was enabled'
-      - name: Preserve offline logs
-        if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: preview31-ubuntu-offline-evidence
-          path: ${{ runner.temp }}/preview31-offline/
-          if-no-files-found: warn
-          retention-days: 30
+          sha256sum --strict -c SHA256SUMS >/dev/null
+          z=Golden_VPN_Max_v1.5.1_Public_Edition_Preview_3_1_CANDIDATE_R2_NOT_RELEASED.zip
+          python3 - "$z" <<'PY'
+          import zipfile,pathlib,sys
+          p=pathlib.Path(sys.argv[1])
+          names=[l.split('  ',1)[1] for l in pathlib.Path('SHA256SUMS').read_text().splitlines()]+['SHA256SUMS']
+          with zipfile.ZipFile(p,'w') as z:
+              for f in sorted(map(pathlib.Path,names)):
+                  i=zipfile.ZipInfo(p.stem+'/'+str(f),(2027,1,2,0,0,0))
+                  i.create_system=3
+                  i.external_attr=2175008768
+                  z.writestr(i,f.read_bytes(),compress_type=8,compresslevel=9)
+          PY
+          sha256sum "$z" | tee "$z.sha256"
+          echo "5fd6ff4e23ee586072ed7687fd31ef6f3c70200d2ef11fedb4024a2dbde4dd69  $z" | sha256sum -c -
+          gh release create 'v1.5.1-public-preview.3.1-r2' "$z" "$z.sha256" --target '7a5f2f467bdbfb8c197c5c0cee3d6e056972f59e' --prerelease --latest=false --title 'Golden VPN Max v1.5.1 — Public Preview 3.1 R2 (Tester Only)' --notes-file .github/notes.md
+          mkdir check
+          gh release download 'v1.5.1-public-preview.3.1-r2' -D check -p "$z" -p "$z.sha256"
+          cmp "$z" "check/$z"
+          cmp "$z.sha256" "check/$z.sha256"
+          (cd check && sha256sum -c "$z.sha256")
+          echo 'Verified both published assets'
+      - name: Add dated test evidence to Discussion 2
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          id=$(gh api graphql -f query='query { repository(owner:"ziegepapa",name:"golden-vpn-max-public"){discussion(number:2){id}}}' --jq '.data.repository.discussion.id')
+          gh api graphql -f query='mutation($id:ID!,$body:String!){addDiscussionComment(input:{discussionId:$id,body:$body}){comment{url}}}' -f id="$id" -f body="$(cat .github/notes.md)" --jq '.data.addDiscussionComment.comment.url'

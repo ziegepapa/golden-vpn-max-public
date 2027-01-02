@@ -1,6 +1,4 @@
-> **QA branch only — proposed Preview 3.1 Candidate R2.** Not an approved release. The inner source is for regression testing only; the archived Preview 3/R1 material below is historical.
-
-> **Preview 3.1 development candidate — NOT RELEASED.** This tree contains the separate blocklist resilience candidate; Preview 3 claims below are historical evidence for the frozen December 29 release, not this candidate. See the [design and pending acceptance](docs/BLOCKLIST_RESILIENCE.md). Current candidate results and VPS procedure: [Candidate acceptance](CANDIDATE_ACCEPTANCE.md). Do not use this tree on production.
+> **Preview 3.1 Candidate R2 — TESTER ONLY, not published.** New StevenBlack HTTPS CDN fallback and anti-rollback guard. Preview 3 claims below are historical, not R2 acceptance. See [R2 acceptance and VPS verification](R2_ACCEPTANCE.md). Do not use on production.
 
 <div align="center">
 
@@ -16,7 +14,7 @@ Self-hosted WireGuard VPN · Private DNS · Mobile-first dashboard
 
 *Public pre-release for disposable test servers — not Final or production-ready.*
 
-[Download Public Preview 3](https://github.com/ziegepapa/golden-vpn-max-public/releases/tag/v1.5.1-public-preview.3) · [Get started](INSTALL.md) · [Browse source](golden-vpn-max/) · [Tiếng Việt](INSTALL.vi.md) · [Security](SECURITY.md) · [Test evidence](ACCEPTANCE.md) · [Volunteer testing](https://github.com/ziegepapa/golden-vpn-max-public/discussions/2)
+[Historical Public Preview 3 (HaGeZi source issue)](https://github.com/ziegepapa/golden-vpn-max-public/releases/tag/v1.5.1-public-preview.3) · [Get started](INSTALL.md) · [Browse source](golden-vpn-max/) · [Tiếng Việt](INSTALL.vi.md) · [Security](SECURITY.md) · [Test evidence](ACCEPTANCE.md) · [Volunteer testing](https://github.com/ziegepapa/golden-vpn-max-public/discussions/2)
 
 </div>
 

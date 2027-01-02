@@ -1,3 +1,5 @@
+> **Historical R1 candidate record (31 December 2026).** The published R1 Candidate and its ZIP are unchanged. This record and its commands concern R1 only. Current R2 status and test-only procedure: [R2 acceptance](R2_ACCEPTANCE.md).
+
 # Preview 3.1 — candidate acceptance record (not released)
 
 31 December 2026. Based on public main merge `b45d281e2cc694e00f2cdcfd4c6354464963da1b`. This is a new candidate archive, not the published Preview 3 or an approved release. Preview 3's 114-file source, 566/566 operator Ubuntu test history, release SHA, tags and acceptance remain untouched. Candidate inner manifest covers 115 entries plus the manifest itself (116 files). No production or Private repository was accessed.

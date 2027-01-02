@@ -1,4 +1,4 @@
-> **Ứng viên Preview 3.1 — CHƯA PHÁT HÀNH.** Nội dung Preview 3 bên dưới là hồ sơ bản phát hành 29/12, không phải kết quả nghiệm thu ứng viên. Xem [thiết kế và nghiệm thu còn thiếu](docs/BLOCKLIST_RESILIENCE.md). Không cài trên production.
+> **Ứng viên Preview 3.1 R2 — chỉ thử nghiệm, chưa phát hành.** Dùng jsDelivr HTTPS dự phòng StevenBlack và chặn dữ liệu cũ hơn cache. Nội dung Preview 3 bên dưới là lịch sử. Xem [nghiệm thu R2](R2_ACCEPTANCE.md). Không cài trên production.
 
 > **PUBLIC PREVIEW 3:** Máy thử Ubuntu sạch, không nâng cấp máy đang chạy. Chưa phải Final hoặc bản production-ready.
 

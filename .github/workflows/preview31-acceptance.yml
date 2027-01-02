@@ -32,7 +32,7 @@ jobs:
           PY
           sha256sum "$z" | tee "$z.sha256"
           echo "5fd6ff4e23ee586072ed7687fd31ef6f3c70200d2ef11fedb4024a2dbde4dd69  $z" | sha256sum -c -
-          gh release create 'v1.5.1-public-preview.3.1-r2' "$z" "$z.sha256" --target '7a5f2f467bdbfb8c197c5c0cee3d6e056972f59e' --prerelease --latest=false --title 'Golden VPN Max v1.5.1 — Public Preview 3.1 R2 (Tester Only)' --notes-file .github/notes.md
+          gh release create 'v1.5.1-public-preview.3.1-r2' "$z" "$z.sha256" --target 'e63522b8813f0b48b435665b4c3cb586ac0b9191' --prerelease --latest=false --title 'Golden VPN Max v1.5.1 — Public Preview 3.1 R2 (Tester Only)' --notes-file .github/notes.md
           mkdir check
           gh release download 'v1.5.1-public-preview.3.1-r2' -D check -p "$z" -p "$z.sha256"
           cmp "$z" "check/$z"

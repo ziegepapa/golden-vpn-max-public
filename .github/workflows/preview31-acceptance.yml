@@ -20,8 +20,8 @@ jobs:
               await p.goto('https://github.com/ziegepapa/golden-vpn-max-public#readme',{waitUntil:'domcontentloaded'});
               const a=p.locator('article.markdown-body').first();
               await a.waitFor({timeout:30000});
-              await a.scrollIntoViewIfNeeded();
-              await a.locator('img').first().scrollIntoViewIfNeeded();
+              await p.waitForTimeout(6000);
+              await a.locator('img').first().evaluate(i=>{i.loading='eager';i.scrollIntoView()});
               await p.waitForFunction(()=>document.querySelector('article.markdown-body img')?.naturalWidth>0);
               const check=await a.evaluate(el=>({width:el.clientWidth,scroll:el.scrollWidth,images:[...el.querySelectorAll('img')].map(i=>i.naturalWidth),links:[...el.querySelectorAll('a[href]')].filter(a=>a.textContent.trim()).map(a=>a.href)}));
               console.log(name,JSON.stringify(check));
